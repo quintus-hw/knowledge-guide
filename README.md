@@ -1,6 +1,6 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　v2.0.0 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　v3.0.0-rc.2 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
@@ -24,7 +24,7 @@ At step 2 the forget gate again keeps 90%. **Which number does it multiply?**
 <details>
 <summary>Follow both numbers through the next step</summary>
 
-The cell-state update receives **0.9**. With no new write, C₂ = 0.9 × 0.9 = 0.81. If the output gate opens to 0.9, H₂ = 0.9 × tanh(0.81) ≈ **0.55522**.
+The cell-state update receives **0.9**. With no new write, C₂ = 0.9 × 0.9 = 0.81. If the output gate opens to 0.9, H₂ = 0.9 × tanh(0.81) ≈ **0.60263**.
 
 We never had to reconstruct the memory from 0.0072. That small value still matters. In a running network it helps determine the next gates and candidate along with the next input. We supplied the gate values here to isolate the two paths.
 
@@ -59,7 +59,7 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 ## How a lesson takes shape
 
 1. **Start from the material and the learner.** Check what the source actually establishes. Work out which parts of a familiar method still apply and where the learner needs a new idea.
-2. **Borrow a teaching move.** The skill includes 15 worked pieces. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
+2. **Borrow a teaching move.** The skill includes 19 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
 3. **Keep the example alive.** Carry one input, measurement, or decision through the important steps. For a long explanation, reread the draft using only the information the learner has seen. Try to finish the task from there.
 4. **Adapt when the learner speaks.** A short detour can return to the same example. A change in the goal can change the plan. A prepared explanation, a delivered lesson and independent performance are tracked separately.
 
@@ -72,27 +72,36 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 | Get through a difficult page | [Reworking a lesson](references/rehearsal.md) · [Wording](references/voice.md) · [Page layout](references/page.md) |
 | Take over part of the reasoning | [Practice](references/practice.md) · [Dialogue](references/dialogue.md) · [Revisiting an example](references/spiral.md) |
 | Keep a longer course coherent | [Preparing the next lesson](references/rolling.md) · [Changing direction](references/continuity.md) · [Handoff](references/relay.md) |
+| Understand the tutor’s plan | [Explaining choices](references/decisions.md) · [After-class conversations](references/coffee.md) |
+| Learn from a later lesson | [Revising a teaching approach](references/growth.md) · [Private library](references/library.md) |
+
+## What changes in this release
+
+A learner once asked for corrections at every pause during a presentation rehearsal. Later, they realized the hard part was resuming an argument after an interruption. The tutor can let them finish the next rehearsal before revisiting the difficult passage. Making this a standing agreement still takes a conversation.
+
+RC2 helps a tutor distinguish the original concern, the actual trial and the evidence that came later. The tutor can skip a drill that no longer helps. The learner decides whether to retire the suggestion permanently. When time is short, the tutor explains what will be dropped and what the learner will still get to practice.
 
 ## Course notes and privacy
 
-The skill can work entirely in conversation. For a longer course, you can authorize the assistant to maintain notes in a **separate course folder**. It looks for an existing record first. A new plan can start at `planning/lesson.md`. Give a new session access to the same materials and notes to resume.
+You can work entirely in conversation. For continuity, authorize notes in a separate course folder. The tutor looks for an existing record first. A new plan can start at `planning/lesson.md`. Give a new session access to the same source materials and approved notes.
 
-This distribution contains no personal learner profile, private conversation archive or student course files. Keep your materials outside the public repository. The assistant you choose determines which files it can access and how it handles their contents.
+An optional third tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
+
+RC2 reads RC1 libraries. Once you add a cross-course observation, the old tool cannot parse that entry. Back up your library first and keep the two versions from writing to the same database. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 ### Optional tools
 
-Both scripts are read-only and use the Python standard library. Run these examples from the repository root with Python 3.9 or later. Replace `../my-course` with your course folder and use a note path relative to it.
+Use Python 3.9+ with the standard library. The first two tools are read-only. All the examples below are read-only. Substitute your own local paths. See the [private library guide](references/library.md) for write operations and permissions.
 
 ```bash
 python scripts/prepare.py --list
-python scripts/prepare.py paper process
+python scripts/prepare.py decisions growth
 python scripts/lesson.py discover ../my-course
 python scripts/lesson.py resume ../my-course planning/lesson.md
 python scripts/lesson.py check ../my-course planning/lesson.md
+python scripts/experience.py ../my-private-library list
 ```
 
 ## What we tested
 
-During development, four AI reviewers each compared five anonymous drafts on a single topic. The topics were visual question answering, an LSTM, an RC circuit and a solar-cell model. A student-perspective revision was preferred on three topics. A lesson written in two installments was preferred on the LSTM task.
-
-The revision condition used a separate generation turn and produced about 31% more Chinese characters in total than the first drafts. This release incorporates the review into the tutor's guidance for complex lessons. The comparison measured preferences for those drafts. It did not measure learning gains in people or establish a universal advantage for longer answers.
+Isolated teaching simulations covered preparation, resuming a course, revising advice and the difference between permission to try something once and permission to share an observation. In a paired handoff, the tutor who saw an updated observation skipped an old drill. The other tutor offered it again. The sample is too small to estimate reliability or learning gains in people. Separate tool checks covered concurrent writes, course filtering, older records and retirement.

@@ -13,3 +13,12 @@ Thumbs.db
 /references/maintenance.md
 .env
 .env.*
+/private/
+/.knowledge-guide/
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.db
+*.log
+*.bak
+*.zip
