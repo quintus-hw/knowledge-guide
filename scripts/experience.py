@@ -1,5 +1,6 @@
 """Explicit, local-only teaching experience log. Each event is one key revision."""
 import argparse
+import hashlib
 from contextlib import closing
 from itertools import groupby
 import json
@@ -15,6 +16,8 @@ ACTIONS = {
     "list": "列出有效条目摘要，可指定课程查看最近试用状态",
     "show": "查看当前做法和保存凭据，可指定课程查看最近一次试用详情",
     "history": "按版本查看历史，指定课程后展开该课事件并排除其他课",
+    "once": "凭双方已谈妥的提议和答复，保存一次性约定，生成独立代号",
+    "finish": "仅结束 once 约定，标记已兑现或未用，不写入答题表现",
     "keep": "凭用户明确授权的原句新增或完整替换做法，保留旧版",
     "retire": "凭原句永久撤下，保留历史并停止写入",
     "trial": "记录一次新授权及试用触发场景",
@@ -33,6 +36,15 @@ FIELDS = {
 REQUIRES = {"used": "trial", "skip": "trial", "feedback": "used"}
 # Delivery consumes a one-time trial. Feedback is optional, not a lock.
 OPEN = {"trial"}
+ONE_TIME = "单次约定 · "
+OUTCOMES = {"done": "单次约定已兑现", "unused": "单次约定未用结束"}
+
+
+def once_key(source):
+    """A stable receipt ID makes retries for the same agreement collide."""
+    return "once-" + hashlib.sha256(source.strip().encode("utf-8")).hexdigest()[:20]
+
+
 APP_ID = 0x4B474531  # KGE1
 SCHEMA = """CREATE TABLE events (
     key TEXT NOT NULL, rev INTEGER NOT NULL, action TEXT NOT NULL,
@@ -69,9 +81,21 @@ def arguments():
     for action, description in ACTIONS.items():
         cmd = commands.add_parser(action, description=description, help=description,
                                   allow_abbrev=False)
-        if action != "list":
+        if action not in ("list", "once"):
             cmd.add_argument("key", metavar="KEY", type=nonblank)
-        if action in FIELDS:
+        if action == "once":
+            for field, help_text in (
+                ("title", "只写做法，不放私人细节"),
+                ("when", "在哪个具体场合试"),
+                ("proposal", "学生同意的提议原文，含试完后的处理"),
+                ("quote", "本人确认原话"),
+                ("source", "稳定且唯一的约定出处，具体到一次讨论中的一项决定"),
+            ):
+                cmd.add_argument("--" + field, required=True, action=Once,
+                                 type=nonblank, help=help_text)
+        elif action == "finish":
+            cmd.add_argument("--result", action=Once, required=True, choices=tuple(OUTCOMES))
+        elif action in FIELDS:
             cmd.add_argument("--rev", required=True, action=Once, help="当前版本，新增填 0")
             cmd.add_argument("--source", required=True, action=Once, type=nonblank,
                              help="证据位置，仅作文字保存")
@@ -85,6 +109,13 @@ def arguments():
         else:
             cmd.add_argument("--course", action=Once, type=nonblank, help="精确课程名")
     args = parser.parse_args()
+    if args.action == "once":
+        args.key = once_key(args.source)
+        args.rev = 0
+        args.when = ONE_TIME + args.when
+        args.detail = args.proposal
+    elif args.action == "finish":
+        args.rev = 1
     if args.action in FIELDS:
         if not args.rev.isascii() or not args.rev.isdecimal():
             raise ValueError("--rev 必须是非负整数")
@@ -94,6 +125,10 @@ def arguments():
 
 def local_root(name):
     path = Path(name)
+    # Native shells do not always expand a quoted home alias.
+    # Expand only the current user's "~", never guess another user's home.
+    if path.parts[:1] == ("~",):
+        path = Path.home().joinpath(*path.parts[1:])
     if os.name == "nt":
         if path.drive.startswith("\\\\") or (path.drive and not path.root):
             raise ValueError("请使用本地目录路径")
@@ -181,6 +216,12 @@ class Entry:
         self.trials = {}
         self.authorizations = set()
 
+    @property
+    def is_once(self):
+        return bool(self.keep and self.keep_rev == 1 and
+                    self.keep["when"].startswith(ONE_TIME) and
+                    self.key == once_key(self.keep["source"]))
+
     def apply(self, rev, action, data):
         if (type(rev) is not int or rev != self.rev + 1 or action not in FIELDS or
                 not isinstance(data, dict)):
@@ -242,6 +283,10 @@ class Entry:
     def view(self, course, summary=False):
         result = dict(key=self.key, rev=self.rev, title=self.keep["title"],
                       when=self.keep["when"])
+        if self.is_once:
+            result["kind"] = "once"
+            if self.active:
+                result["on_close"] = "核实已兑现后 finish --result done，确知未用结束选 unused"
         if not summary:
             result.update(self.keep, active=self.active)
             if self.carry:
@@ -292,14 +337,29 @@ def transact(conn, args, writing):
         return history if history is not None else entry.view(args.course)
     if entry.rev != args.rev:
         raise ValueError(f"版本冲突，当前版本为 {entry.rev}")
-    data = {k: getattr(args, k) for k in ("source", *FIELDS[args.action])}
-    if args.action == "feedback":
+    # Reuse the existing keep/retire wire format. No automatic conversion of
+    # old free-text promises. A regular method is never a finish target.
+    action = args.action
+    if action == "finish":
+        if not entry.is_once or not entry.active:
+            raise ValueError("finish 只适用于仍然有效的一次性约定")
+        action = "retire"
+        data = dict(source=OUTCOMES[args.result], quote=entry.keep["quote"])
+    else:
+        if entry.is_once:
+            raise ValueError("一次性约定只能通过 finish 结束，不能追加课堂内容")
+        if action == "once":
+            action = "keep"
+        elif not entry.rev and args.key == once_key(args.source):
+            raise ValueError("单次约定的代号由 once 生成")
+        data = {k: getattr(args, k) for k in ("source", *FIELDS[action])}
+    if action == "feedback":
         for field in ("carry", "basis"):
             if getattr(args, field) is not None:
                 data[field] = getattr(args, field)
-    entry.apply(entry.rev + 1, args.action, data)
+    entry.apply(entry.rev + 1, action, data)
     conn.execute("INSERT INTO events VALUES (?, ?, ?, ?)",
-                 (args.key, entry.rev, args.action, json.dumps(data, ensure_ascii=False)))
+                 (args.key, entry.rev, action, json.dumps(data, ensure_ascii=False)))
     conn.commit()
     return dict(key=args.key, rev=entry.rev, action=args.action)
 
@@ -310,15 +370,15 @@ def run(args):
     if args.action == "list" and not regular(db):
         return []
     if not check_files(db):
-        if args.action != "keep" or args.rev != 0:
-            raise ValueError("经验库不存在，首次保存请用 keep --rev 0")
+        if args.action not in ("keep", "once") or args.rev != 0:
+            raise ValueError("经验库不存在，首次保存请用 once 或 keep --rev 0")
         root.mkdir(parents=True, exist_ok=True)
         if local_root(args.root) != root:
             raise ValueError("目录目标发生变化")
         initialize(db)
         if not check_files(db):
             raise ValueError("未找到新建的经验库")
-    writing = args.action in FIELDS
+    writing = args.action in FIELDS or args.action in ("once", "finish")
     uri = db.as_uri() + ("?mode=rw" if writing else "?mode=ro")
     with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=10)) as conn:
         return transact(conn, args, writing)

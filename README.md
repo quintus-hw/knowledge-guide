@@ -1,6 +1,6 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　v3.0.0-rc.2 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　3.0.0 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
@@ -77,9 +77,11 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 
 ## What changes in this release
 
-A learner once asked for corrections at every pause during a presentation rehearsal. Later, they realized the hard part was resuming an argument after an interruption. The tutor can let them finish the next rehearsal before revisiting the difficult passage. Making this a standing agreement still takes a conversation.
+A student says the rehearsal went better when the tutor waited until the end of the opening to correct a pronunciation error. The tutor can suggest trying that once at the next rehearsal and tell the student up front what will happen afterward. If they agree, the next tutor gets the commitment. Once the learner has had that opportunity, the reminder leaves the active list. The agreement and its status remain on file. The learner's performance stays in the course.
 
-RC2 helps a tutor distinguish the original concern, the actual trial and the evidence that came later. The tutor can skip a drill that no longer helps. The learner decides whether to retire the suggestion permanently. When time is short, the tutor explains what will be dropped and what the learner will still get to practice.
+A learner might prefer a method that can be suggested again. That is a different decision. An individual rehearsal can end while a reusable method stays available. A quick question or a hurried goodbye need not turn into an interview.
+
+The optional library supports single commitments with `once` and `finish`. Running either one is a deliberate action by the tutor. The script cannot tell whether the student agreed or the exercise happened. It never runs in the background.
 
 ## Course notes and privacy
 
@@ -87,7 +89,7 @@ You can work entirely in conversation. For continuity, authorize notes in a sepa
 
 An optional third tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-RC2 reads RC1 libraries. Once you add a cross-course observation, the old tool cannot parse that entry. Back up your library first and keep the two versions from writing to the same database. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 3.0.0 reads the preceding storage format. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 ### Optional tools
 
@@ -104,4 +106,8 @@ python scripts/experience.py ../my-private-library list
 
 ## What we tested
 
-Isolated teaching simulations covered preparation, resuming a course, revising advice and the difference between permission to try something once and permission to share an observation. In a paired handoff, the tutor who saw an updated observation skipped an old drill. The other tutor offered it again. The sample is too small to estimate reliability or learning gains in people. Separate tool checks covered concurrent writes, course filtering, older records and retirement.
+In isolated teaching simulations, we checked what the tutor proposed before the learner agreed, what was actually saved, and what a new tutor could retrieve. Separate command tests cover duplicate writes, concurrent completion attempts, the difference between an unused and a fulfilled commitment, and compatibility with older records. The simulations are small and do not measure learning gains in people.
+
+## Version numbers
+
+Releases use three numeric components. Increase the major version for breaking changes, the minor version for compatible features and the patch version for compatible fixes.
