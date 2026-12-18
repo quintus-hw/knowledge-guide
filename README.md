@@ -1,6 +1,6 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　3.0.0 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　3.2.0 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
@@ -59,7 +59,7 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 ## How a lesson takes shape
 
 1. **Start from the material and the learner.** Check what the source actually establishes. Work out which parts of a familiar method still apply and where the learner needs a new idea.
-2. **Borrow a teaching move.** The skill includes 19 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
+2. **Borrow a teaching move.** The skill includes 22 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
 3. **Keep the example alive.** Carry one input, measurement, or decision through the important steps. For a long explanation, reread the draft using only the information the learner has seen. Try to finish the task from there.
 4. **Adapt when the learner speaks.** A short detour can return to the same example. A change in the goal can change the plan. A prepared explanation, a delivered lesson and independent performance are tracked separately.
 
@@ -74,8 +74,41 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 | Keep a longer course coherent | [Preparing the next lesson](references/rolling.md) · [Changing direction](references/continuity.md) · [Handoff](references/relay.md) |
 | Understand the tutor’s plan | [Explaining choices](references/decisions.md) · [After-class conversations](references/coffee.md) |
 | Learn from a later lesson | [Revising a teaching approach](references/growth.md) · [Private library](references/library.md) |
+| Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
+| Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional Codex recovery](references/classroom.md) |
 
-## What changes in this release
+## What changes in 3.2.0
+
+A tutor can revisit the plan when a familiar explanation stops working. For example, a learner who reads a chart accurately can still choose the wrong threshold if a new task has a daily review budget. The [worked lesson](references/recovery.md) shows when to rebuild the explanation, when to add one missing link, and when to let the learner continue.
+
+This release also includes the 3.1 teaching and verification tools. They help distinguish a demonstration from an independent attempt, and let you test a proposed change with synthetic course material.
+
+### Optional recovery after Codex compaction
+
+The teaching guidance works by itself. Automatic wake-up is opt-in and currently targets **local Codex**. Downloading this repository installs no hooks.
+
+1. Install the folder as `skills/knowledge-guide` under your Codex home, normally `~/.codex`. Use Python 3.9+ with SQLite support.
+2. Review [the helper](scripts/classroom.py). Merge the entry below into the `hooks.SessionStart` array in the Codex home’s `hooks.json`. Preserve existing entries. Replace both absolute paths with trusted local paths. On Windows see [the PowerShell example](references/classroom.md).
+3. Review and trust this one entry in Codex using `/hooks` or Settings → Hooks. In a continuing course, tell the tutor to use the installed skill and enable classroom recovery. The tutor runs `python -I -B -S scripts/classroom.py start` in the installed folder. Check with `status` and leave the course with `end` in that same conversation.
+
+```json
+{
+  "matcher": "^compact$",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "'/absolute/path/to/python3' -I -B -S '/absolute/path/to/knowledge-guide/scripts/classroom.py' hook",
+      "timeout": 5
+    }
+  ]
+}
+```
+
+After manual or automatic compaction in a registered main thread, the hook returns a short instruction to the tutor. The tutor reloads the skill, reassesses the learner’s evidence and the course material, and prepares the next step. Overlapping requests share one recovery ticket. There is no token threshold or scheduled job.
+
+The helper stores a hashed thread identifier, phase and temporary ticket in `knowledge-guide/classrooms-v1.sqlite3` under the Codex home. It does not read the transcript, course notes or private library. It makes no model calls. The tutor’s subsequent preparation uses normal model resources. See [Codex hooks](https://developers.openai.com/codex/hooks) for the event and trust model.
+
+### Following up on a one-time agreement
 
 A student says the rehearsal went better when the tutor waited until the end of the opening to correct a pronunciation error. The tutor can suggest trying that once at the next rehearsal and tell the student up front what will happen afterward. If they agree, the next tutor gets the commitment. Once the learner has had that opportunity, the reminder leaves the active list. The agreement and its status remain on file. The learner's performance stays in the course.
 
@@ -89,7 +122,9 @@ You can work entirely in conversation. For continuity, authorize notes in a sepa
 
 An optional third tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 3.0.0 reads the preceding storage format. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 3.2.0 reads the preceding storage format. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+
+The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
 ### Optional tools
 
@@ -105,6 +140,8 @@ python scripts/experience.py ../my-private-library list
 ```
 
 ## What we tested
+
+Compaction checks used local Codex runtimes and a simulated model endpoint. They cover delivery and state transitions. They cannot establish how often a tutor follows the prompt or how much a person learns.
 
 In isolated teaching simulations, we checked what the tutor proposed before the learner agreed, what was actually saved, and what a new tutor could retrieve. Separate command tests cover duplicate writes, concurrent completion attempts, the difference between an unused and a fulfilled commitment, and compatibility with older records. The simulations are small and do not measure learning gains in people.
 
