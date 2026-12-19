@@ -1,8 +1,55 @@
 # Knowledge Guide
 
-[English](README.md) · **简体中文**　|　3.2.0 · [MIT 许可证](LICENSE)
+[English](README.md) · **简体中文**　|　4.0.0 · [MIT 许可证](LICENSE)
 
 Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技能。你可以交给它一篇论文、一套课件，或一道已经会算却仍然想不通的题。老师会根据你最后想独立做到的事备课，找到那一步真正需要展开的地方。
+
+## 第一次见面，除了今天的题目，还可以说说你自己
+
+**如果是 AI 帮用户安装或升级，请在操作时就告诉他下面的选择。** 先检查是否有旧资料或改过的版本。发现需要初始化或合并时，当场说明发现了什么、建议怎么处理、哪些内容会留到下次。安装时没人讲过，老师在第一次上课时主动补上。不要等学生先问“你能记住我吗”。
+
+你只说“这周带我学 Transformer”，老师可以直接开课。如果希望它长期带你，可以这样说：
+
+> 我学通信，半年后想自己复现一篇论文。概率学过，矩阵求导忘了不少。RNN 我能手算，但看论文经常对不上代码。我希望你先带我读原图，再跟一个样本走到参数更新。上次我说“快一点”，其实是那天赶考试。
+
+这几句话能让老师决定从哪儿开始、哪些细节值得反复练、哪次要求只在当时有效。**不必填表，也不用一次讲完。** 让老师先用自己的话说说它会怎样调整这堂课，再一起选哪些值得留下。无需提供姓名、联系方式等与学习无关的资料。
+
+| 你想怎样用 | 实际会发生什么 |
+| --- | --- |
+| 只学今天这一课 | 直接开始。无需建档，也可以说很多背景但只用于这一次 |
+| 常在几个工具间切换，推荐 | 同一系统账户、同一本机目录下的老师共享你选定的资料。换到新客户端也会沿用，单独设置的例外优先 |
+| 只让指定客户端接续 | 可只给一个客户端用，或让它只看背景，另一个只用本课对话 |
+| 带着旧资料或改过的 Skill 来 | 先保留旧目录，展示差异，决定哪些沿用、合并或封存。不要直接解压覆盖 |
+
+共享不会复制聊天记录，也不会同步到 GitHub。课内进度留在原教案。你明确留下的讲课实录是例外，可以单独选择是否共享。个人空间是本机明文文件，使用范围靠老师遵守约定；它不隔离同一系统账户下的其他进程。老师读入的材料可能进入所用模型服务的上下文。
+
+### 让 AI 安装时，直接发这一句
+
+> 请帮我安装 Knowledge Guide。先看我有没有旧资料或自己改过的讲法，解释接续选择和是否需要合并。给我机会讲讲长期学习背景，先让我看你建议留下什么，再按我选的范围处理。今天的任务我稍后再说。
+
+没有旧资料也能使用完整教学功能。下载发布包后解压到新目录，能读本地文件的助手可以从 [SKILL.md](SKILL.md) 开始。自动压缩恢复另行选择，和保存个人资料互相独立。
+
+### 自己操作
+
+从可信发布包根目录运行，Python 3.9+。以下示例先查状态、再预览。只有最后一条会写入连接选择，执行前先确认范围。
+
+```bash
+python -I -B -S scripts/profile.py status --host codex
+python -I -B -S scripts/profile.py init --host shared --mode local --use background methods examples library
+python -I -B -S scripts/profile.py init --host shared --mode local --use background methods examples library --apply
+```
+
+- `background` 是学习背景和维护约定，`methods` 是自己改过的讲法，`examples` 是主动保留的示范，`library` 是私人经验与一次性约定。只写你想启用的项。用 `--host claude` 等代替 `shared` 可只设置一个客户端。
+- 只关掉某一端的接续，用 `init --host claude --mode session --apply`。替换已有选择时先加 `--replace` 预览，确认后再加 `--apply`。它保留已有资料。完全不希望写入时跳过 init。
+- 默认个人空间为 `~/.knowledge-guide`，独立于技能包。`init` 不会假装已经了解你。老师应先给你看准备保留的原话、适用范围与例外。第一次同意用 `keep` 或 `once` 保存时才会建库。[第一次对话示例](references/welcome.md) · [经验库](references/library.md)
+
+### 从旧版升级
+
+用原安装器且没有改过文件，可以在新发布包中重复原安装命令。手工安装、技能包内有旧档案或自行改过教学内容时，保留旧目录，取当年同版的干净发布包，按[三方比较、迁移和撤回](references/upgrade.md)做。使用 SkillKit 时只升级中央源，再刷新客户端。
+
+4.0 沿用兼容的 3.x 经验库。库在其他位置可用 `--library` 指定所在目录。两个不同的库先核对各自历史，不会自动拼接。升级后试一条该记住的约定和一条已结束的约定，看老师能否分清。
+
+---
 
 > “LSTM 的隐状态我会算。可输出门都快关上了，网络怎么还能记得前面的东西？”
 
@@ -75,17 +122,39 @@ git clone https://github.com/quintus-hw/knowledge-guide.git
 | 知道老师打算怎么教 | [提前说明取舍](references/decisions.md) · [课后交流](references/coffee.md) |
 | 让后来的证据影响下一课 | [何时放下旧做法](references/growth.md) · [私人库用法](references/library.md) |
 | 验证讲解与复盘中的判断 | [教学实验与工程排查](references/inquiry.md) · [本地模拟工具](scripts/teaching_lab.py) · [可选调度模块](scripts/teaching_matrix.mjs) |
-| 半途需要重新备课 | [重备与换讲法](references/recovery.md) · [Codex 接续](references/classroom.md) |
+| 半途需要重新备课 | [重备与换讲法](references/recovery.md) · [本机接续](references/classroom.md) |
 
-## 3.2.0 更新
+## 延续 3.x 的课堂恢复
 
 老师准备沿用上节课的讲法时，会重新判断它成立的条件是否还在。比如学生能正确读出曲线的最高点，但任务多了一条“每天只能审核十件”的限制，原本的选法就需要重新考虑。[重备示范](references/recovery.md)用具体例子说明什么时候值得重构教学，什么时候只需要补一句，什么时候应该把判断留给学生。
 
 本次也包含 3.1 的教学改进和验证工具，区分教师示范与学生独立做过的步骤，并支持用合成材料核对改课效果。
 
-### 可选的 Codex 压缩后恢复
+### 选择需要的客户端
 
-教学内容可以单独使用。自动唤醒目前面向**本地 Codex**，下载仓库不会自动修改任何配置。
+从可信发布包的根目录运行。可以选 `codex`、`claude`、`workbuddy`、`codebuddy`、`qoder` 和 `minimax`。Claude Desktop 的本地 Code 与 Claude Code 共用设置。下面以 Claude Code 为例。
+
+```bash
+python -I -B -S scripts/adapters.py detect
+python -I -B -S scripts/adapters.py install claude
+python -I -B -S scripts/adapters.py install claude --apply
+python -I -B -S scripts/adapters.py check claude
+python -I -B -S scripts/adapters.py uninstall claude --apply
+```
+
+先预览，检查路径和命令，再用 `--apply`。每个客户端独立备份，需在应用内自行审核。升级时用新包重复安装。SkillKit 等管理的技能先在源头更新。卸载撤下本工具安装的 Hook，保留技能和本机记录。Qoder 和 MiniMax 另用命令工具 Hook 配对，具体见[接续与停用](references/classroom.md)。
+
+**验证范围**　Codex 和 Claude Code 跑过本地模拟模型端点。WorkBuddy 做了内置引擎组件验证。其余入口只做过协议测试。MiniMax 仅以自动压缩路径为目标。客户端是否采纳配置、提示何时送达，还要按具体环境验证。
+
+### 3.4.0 的可选插件
+
+同一套命令还接受 `pi`、`omp`、`openclaw`、`hermes` 和 `opencode`。这些入口属于实验性适配，测试使用合成事件驱动安装后的插件代码。实际装载和首条续答时机仍需在目标客户端核验。插件与命令工具需能访问同一份本机安装。开课时显式标明宿主，例如 `python -I -B -S scripts/classroom.py --host pi start`，后续操作保留相同参数。
+
+Pi 与 Oh My Pi 在下一次构建上下文时领取。OpenClaw 跳过未压缩任何内容的事件。Hermes 可接续明确的会话编号变更，在下一轮领取。OpenCode 面向 V2 Promise API，异步事件可能赶不上紧邻的模型步骤。多层嵌套时只选一处接续。
+
+### 手动接入 Codex
+
+已有的 Codex 3.2.0 课堂和 Hook 命令继续有效。安装器与手动配置任选其一。下载不会修改设置。
 
 1. 将技能目录安装到 Codex 主目录下的 `skills/knowledge-guide`。默认主目录为 `~/.codex`。准备支持 SQLite 的 Python 3.9 或更高版本。
 2. 审阅[本地脚本](scripts/classroom.py)。将下面的对象合并到 Codex 主目录 `hooks.json` 的 `hooks.SessionStart` 数组，保留原有条目。两个绝对路径都要替换成自己的可信路径。Windows 请看 [PowerShell 示例](references/classroom.md)。
@@ -122,7 +191,7 @@ git clone https://github.com/quintus-hw/knowledge-guide.git
 
 第三个工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
 
-3.2.0 可读取上一版的存储格式。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
+4.0.0 可读取上一版的存储格式。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
 
 实验工具只用于模拟材料。可选的 JavaScript 调度模块需要兼容宿主与明确许可。两者都不会在后台运行。
 
@@ -141,7 +210,7 @@ python scripts/experience.py ../my-private-library list
 
 ## 验证边界
 
-压缩检查使用本地 Codex 运行环境与模拟模型端点，验证事件传递和状态变化。教师是否每次执行、学生学会多少，仍需在实际教学中观察。
+压缩检查使用本地运行环境与模拟模型端点，验证事件传递和状态变化。教师是否每次执行、学生学会多少，仍需在实际教学中观察。
 
 隔离模拟中，我们分别核对学生同意前老师说了什么、实际写入了什么、下一位老师看到了什么。工具检查还覆盖重复与并发写入、已履行与未试用的区别，以及旧库兼容性。样本有限，没有测量真人学习增益。
 

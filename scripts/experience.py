@@ -313,6 +313,8 @@ def transact(conn, args, writing):
     conn.execute("PRAGMA trusted_schema = OFF")
     conn.execute("PRAGMA temp_store = MEMORY")
     conn.execute("BEGIN IMMEDIATE" if writing else "BEGIN")
+    if conn.execute("PRAGMA user_version").fetchone()[0] != 0:
+        raise ValueError("经验库版本未识别，保留原件，先检查迁移说明。")
     if (conn.execute("SELECT sql FROM sqlite_master").fetchall() != [(SCHEMA,)] or
             conn.execute("PRAGMA quick_check(1)").fetchone() != ("ok",)):
         raise ValueError("经验库结构异常或文件损坏")
