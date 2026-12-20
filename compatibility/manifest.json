@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "version": "5.1.0",
+  "components": {
+    "profile": {
+      "current": "local-1",
+      "read": [
+        "local-1"
+      ],
+      "write": [
+        "local-1"
+      ],
+      "changes": [
+        {
+          "from": "embedded",
+          "to": "local-1",
+          "operation": "review_documents"
+        }
+      ]
+    },
+    "library": {
+      "current": "KGE1:0",
+      "read": [
+        "KGE1:0"
+      ],
+      "write": [
+        "KGE1:0"
+      ],
+      "changes": []
+    },
+    "project": {
+      "current": "project-1",
+      "read": [
+        "project-1",
+        "markdown"
+      ],
+      "write": [
+        "project-1"
+      ],
+      "changes": []
+    },
+    "bookmark": {
+      "current": "bookmark-1",
+      "read": [
+        "bookmark-1"
+      ],
+      "write": [
+        "bookmark-1"
+      ],
+      "changes": []
+    },
+    "classroom": {
+      "current": "classroom-1",
+      "read": [
+        "classroom-1"
+      ],
+      "write": [
+        "classroom-1"
+      ],
+      "changes": []
+    },
+    "hook": {
+      "current": "compact-1",
+      "read": [
+        "compact-1"
+      ],
+      "write": [
+        "compact-1"
+      ],
+      "changes": []
+    }
+  },
+  "families": {
+    "notes": {
+      "profile": "embedded",
+      "project": "markdown"
+    },
+    "teaching": {
+      "profile": "embedded",
+      "project": "markdown",
+      "library": "KGE1:0"
+    },
+    "compact": {
+      "profile": "embedded",
+      "project": "markdown",
+      "library": "KGE1:0",
+      "classroom": "classroom-1",
+      "hook": "compact-1"
+    },
+    "local": {
+      "profile": "local-1",
+      "project": "markdown",
+      "library": "KGE1:0",
+      "classroom": "classroom-1",
+      "hook": "compact-1"
+    },
+    "projects": {
+      "profile": "local-1",
+      "project": "project-1",
+      "bookmark": "bookmark-1",
+      "library": "KGE1:0",
+      "classroom": "classroom-1",
+      "hook": "compact-1"
+    }
+  },
+  "current_family": "projects",
+  "history": {
+    "2.0.0": [
+      "47053d50b8bc628a048e680208ca7d5dbd34ced9",
+      "notes"
+    ],
+    "3.0.0-rc.2": [
+      "8d21b8c0e32f6d5fc8ca47ea6a090f9edf8c7297",
+      "teaching"
+    ],
+    "3.0.0": [
+      "28f0c4069931b072c61060a3c467f16601cf38ce",
+      "teaching"
+    ],
+    "3.2.0": [
+      "fa674fc47211acd7e38809c9bd032b065cc8d31e",
+      "compact"
+    ],
+    "4.0.0": [
+      "c2d160327cb4dab5c6b4e824ec4a53b75601f2b4",
+      "local"
+    ],
+    "5.0.0": [
+      "481990c284fae13a4a7fed15c2956e76ecd7e562",
+      "projects"
+    ]
+  }
+}

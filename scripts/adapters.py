@@ -26,6 +26,8 @@ FILES += ["scripts/" + n for n in ("classroom.py", "kg_hosts.py", "adapters.py",
 FILES += ["references/welcome.md", "references/upgrade.md", "references/project.md",
           "references/project-examples.md", "references/navigation.md",
           "scripts/project.py", "scripts/kg_map.py", "scripts/kg_notes.py", "references/office.md"]
+FILES += ["INSTALL.md", "compatibility/manifest.json", "compatibility/sources.json",
+          "compatibility/GUIDE.md", "scripts/kg_compat.py", "scripts/onboard.py"]
 
 
 def unique(items):
@@ -124,7 +126,10 @@ def version(folder):
     p = folder / "SKILL.md"
     if not p.is_file():
         return None
-    m = re.search(r'(?m)^\s*version:\s*["\x27]?(\d+\.\d+\.\d+)', p.read_text("utf-8-sig"))
+    header = p.read_text("utf-8-sig").split("---", 2)
+    if len(header) != 3 or header[0].strip():
+        return "unknown"
+    m = re.search(r'(?m)^\s*version:\s*["\x27]?(\d+\.\d+\.\d+(?:-[\w.-]+)?)["\x27]?\s*$', header[1])
     return m[1] if m else "unknown"
 
 
@@ -190,6 +195,9 @@ def native(name, base, target):
 def stage_skill(target, base, managed, change):
     # Keep existing package-manager projections, including junctions, external.
     from kg_profile import LEGACY
+    if managed and target.exists():
+        import kg_compat
+        kg_compat.validate_version(kg_compat.detect(target), kg_compat.registry())
     if any((target / rel).exists() for rel in LEGACY):
         raise ValueError("Personal documents in the old skill. Review them before upgrading.")
     if target.exists() and not managed:
@@ -378,7 +386,7 @@ def main():
             failed = True
             result = dict(host=name, error=str(exc))
             if args.action == "install":
-                result["next"] = "先向用户说明旧版或自定义修改。不要强制覆盖。Review references/upgrade.md before retrying."
+                result["next"] = "先向用户说明旧版或自定义修改。不要强制覆盖。Start at INSTALL.md and review references/upgrade.md."
         print(json.dumps(result, ensure_ascii=False, indent=2))
     return int(failed)
 

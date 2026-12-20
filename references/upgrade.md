@@ -4,6 +4,8 @@
 
 ## 先选正确的升级方式
 
+先从新包的 [INSTALL.md](../INSTALL.md) 进入。用只读 `scripts/onboard.py` 对照现状。2.0 和早期 RC 按原件指纹识别，3.x 到 5.0 按来源与组件区分。具体差异和并存版本见[旧版接续](../compatibility/GUIDE.md)。
+
 | 手头的情况 | 建议 |
 | --- | --- |
 | 第一次安装 | 保留通用技能，先说清楚背景、示范和经验可分别选择。无需历史资料即可开课 |
@@ -12,11 +14,11 @@
 | 用 SkillKit 等统一管理 | 比较和更新管理器的源目录，之后经管理器刷新。不要在多个客户端的受管副本上分别操作 |
 | 以前只在对话里谈过 | 先问是否有可访问的原记录。没有原件就从学生确认的现状接起，不编造过去 |
 
-有本地修改时不要先解压到旧目录。找不到干净旧版时，保留旧目录并单独安装到新位置，先人工比对。冻结旧会话的写入，特别是升级会改动的文件。新旧版本不同时写同一个库。
+有本地修改时不要先解压到旧目录。已登记的公开版本可以离线用指纹比对，省略下面的 `--base BASE`。这种模式只有文件级差异和本地、新版原文。要逐行比较，仍需同版可信原件。未识别版本保留原目录，先人工核对。暂停旧写入，新旧版本不同时写同一个库。
 
 ## Compare three versions / 三份材料各是什么
 
-Run the new release's commands from its own directory. Use an untouched copy of the **old** release as BASE, your existing installation as OLD and a separate directory for the new release. For SkillKit use the central source. The first command only inspects, the second writes a private review folder after approval.
+Run the new release's commands from its own directory. Use an untouched copy of the **old** release as BASE, your existing installation as OLD and a separate directory for the new release. For SkillKit use the central source. The first command only inspects, the second writes a private review folder after approval. With a known public build you can omit `--base BASE` for a fingerprint comparison. Supply BASE for full text diffs and merge previews.
 
 ```text
 python -I -B -S scripts/upgrade.py OLD --base BASE
@@ -38,10 +40,10 @@ Review `plan.json`, the original copies under `base`, `local`, `official`, and t
 | 值 | 结果 |
 | --- | --- |
 | `methods` | 仅 Markdown。把本人确认的讲法、适用条件和例子写到 REVIEW 的 `approved.md`。程序把这份材料作为整体附到个人空间 `customizations/guide.md`，保留旧原文供核查 |
-| `archive` | 留下本地原件和备份，今后使用官方版本。自改代码只能在确认停用后选这个，仍需运行就停止升级并单独移植 |
+| `archive` | 在审核目录与备份中保留原件。个人旧档从技能目录移除，不导入使用。自改代码只能在确认停用后选这个，仍需运行就停止升级并单独移植 |
 | `move` | 仅用于旧版 learner-profile、teaching-cases、maintenance。先按原字节安放到 profile、examples、preferences，目标有不同内容就停止。成功后旧技能目录不再存这些文件 |
 
-Choose `methods` only for reviewed Markdown, and supply the agreed content in `approved.md`. Choose `archive` to keep the original in the backup and stop using the change. Choose `move` for the three recognized personal documents. Stop if a code change must keep running. Review the **actual** suggested text with the learner before proceeding.
+Choose `methods` only for reviewed Markdown, and supply the agreed content in `approved.md`. Choose `archive` to preserve the original in the private backup without activating it. For embedded personal documents this removes the old in-package file. Choose `move` for any recognized documents you wish to carry forward. Stop if a code change must keep running. Review the **actual** suggested text with the learner before proceeding.
 
 ```text
 python -I -B -S scripts/upgrade.py OLD --apply REVIEW
@@ -52,6 +54,8 @@ python -I -B -S scripts/upgrade.py OLD --restore REVIEW
 Apply checks for drift, backs up the replaced files and records their hashes. Restore is a preview until you append `--confirm-restore`. Do not restore if a later change needs preserving. A rollback of skill files does not roll back learner permissions, experience or client settings. Never apply a review supplied by an untrusted party.
 
 应用后按原方式刷新客户端。官方安装器用户重新运行 `adapters.py install HOST` 预览并应用，更新安装收据和插件；SkillKit 用户刷新源。打开新会话，确认 status 返回的是本人同意的资料范围。迁移资料与授权使用资料分开。旧档案里的相对链接以现行入口和迁移后路径为准。看到的条件已经变化时重新判断。
+
+If interrupted, preview restoration from the same review. Already restored files are skipped. A file differing from both known versions stops restoration. Keep the trusted new package separate for this operation.
 
 ## Experience library / 私人经验
 

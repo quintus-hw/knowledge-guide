@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import adapters as a
 import kg_profile as profile
+import kg_compat as compat
 
 
 def digest(data):
@@ -57,28 +58,38 @@ def content(path, rel):
     return a.read(profile.safe(path, rel))
 
 
-def inspect(target, base, space):
-    separate(target, base, space, ROOT)
-    if not target.is_dir() or not base.is_dir() or not a.version(base) or not a.version(target):
-        raise ValueError("Select an installed skill and a clean release of its original version.")
-    if a.version(base) != a.version(target) or a.version(base) == "unknown":
-        raise ValueError("Baseline version mismatch.")
-    if any((base / f).exists() for f in profile.LEGACY) or not (base / "scripts/experience.py").is_file():
-        raise ValueError("Use a clean, trusted baseline, not another personal installation.")
+def inspect(target, base, space, *, installation_only=False):
+    places = [target, ROOT] + ([] if installation_only else [space]) + ([base] if base else [])
+    separate(*places)
+    if any(q.resolve() != q or q == q.parent or q == Path.home().resolve() or
+           q.drive.startswith("\\\\") for q in places):
+        raise ValueError("Choose explicit, separate local directories, without links.")
+    if not target.is_dir() or (base and not base.is_dir()):
+        raise ValueError("Select an installed skill and, if desired, its clean baseline.")
+    if base and any((base / f).exists() for f in profile.LEGACY):
+        raise ValueError("Keep personal files out of the baseline.")
     if (target / ".skillkit.json").exists():
         raise ValueError("Update the SkillKit source, not a managed copy.")
     if (ROOT / ".skillkit-meta.json").exists() or any((ROOT / k).exists() for k in profile.LEGACY):
         raise ValueError("Run the upgrade from a clean release folder.")
-    audit = {"from": a.version(base), "to": a.version(ROOT), "target": str(target),
-             "base": str(base), "space": str(space), "files": {}, "custom": [], "legacy": []}
-    for rel in a.FILES + ["README.md", "README.zh-CN.md"]:
-        original, current, new = (content(path, rel) for path in (base, target, ROOT))
+    names = a.FILES + list(compat.DOCS)
+    version, originals, mode = compat.baseline(target, base, names)
+    audit = {"from": version, "to": a.version(ROOT), "target": str(target),
+             "base": str(base) if base else None, "space": str(space), "files": {},
+             "routes": compat.routes(compat.registry(), version), "baseline": mode,
+             "custom": [], "legacy": []}
+    retired = sorted(set(originals) - set(names))
+    if retired:
+        raise ValueError("Review files retired by this release before upgrading.")
+    for rel in names:
+        current, new = (content(path, rel) for path in (target, ROOT))
         if new is None:
             raise ValueError("Incomplete release: " + rel)
         if rel.startswith("README") and current is None:
             continue
-        audit["files"][rel] = list(map(digest, (original, current, new)))
-        if normalized(current) not in (normalized(original), normalized(new)):
+        original = originals.get(rel)
+        audit["files"][rel] = [original, digest(current), digest(new)]
+        if digest(normalized(current)) not in (original, digest(normalized(new))):
             audit["custom"].append(rel)
     for rel in profile.LEGACY:
         data = content(target, rel)
@@ -87,12 +98,20 @@ def inspect(target, base, space):
             audit["files"][rel] = [None, digest(data), None]
     if content(target, ".skillkit-meta.json") is not None:
         audit["metadata"] = digest(content(target, ".skillkit-meta.json"))
+    if installation_only:
+        # No access to the destination, active connections or shared library.
+        return {k:v for k,v in audit.items() if k not in ("files","space")}
+    for rel in audit["legacy"]:
+        dest = content(space, profile.LEGACY[rel])
+        if dest is not None and digest(dest) != audit["files"][rel][1]:
+            audit.setdefault("conflicts", []).append(rel)
     audit["guide"] = digest(content(space, "customizations/guide.md"))
     return audit
 
 
 def prepare(audit):
-    root, prior, space = (Path(audit[k]) for k in ("target", "base", "space"))
+    root, space = Path(audit["target"]), Path(audit["space"])
+    prior = Path(audit["base"]) if audit["base"] else None
     folder = profile.local(space / "migrations" / datetime.datetime.now().strftime("upgrade-%Y%m%d-%H%M%S-%f"))
     folder.mkdir(parents=True, mode=0o700, exist_ok=False)
     def write(name, data):
@@ -102,7 +121,7 @@ def prepare(audit):
     for rel in audit["custom"]:
         versions = []
         for kind, path in (("base", prior), ("local", root), ("official", ROOT)):
-            data = content(path, rel)
+            data = content(path, rel) if path else None
             if data is not None:
                 write(kind + "/" + rel, data)
             versions.append(normalized(data))
@@ -117,6 +136,7 @@ def prepare(audit):
             else:
                 decisions[rel] = "conflict"
     for rel in audit["legacy"]:
+        write("local/" + rel, content(root, rel))
         decisions[rel] = "review"
     write("decisions.json", a.encode(decisions))
     return {"review": str(folder), "decisions": decisions,
@@ -137,7 +157,7 @@ def apply(target, space, folder):
     folder, plan = checked_review(folder, target, space)
     if (folder / "backup").exists():
         raise ValueError("Review already used. Check the backup before retrying.")
-    base = Path(plan["base"])
+    base = Path(plan["base"]) if plan["base"] else None
     if inspect(target, base, space) != plan:
         raise ValueError("Input changed. Prepare a fresh review.")
     choices = a.parse(content(folder, "decisions.json"))
@@ -166,8 +186,14 @@ def apply(target, space, folder):
             add("user", "customizations/guide.md", (guide.rstrip()+b"\n\n" if guide else b"")+text,
                 plan["guide"])
     for rel in plan["legacy"]:
-        if choices[rel] != "move":
+        if choices[rel] not in ("move", "archive"):
             raise ValueError("Review the personal file before moving: " + rel)
+        if choices[rel] == "archive":
+            if digest(content(folder, "local/" + rel)) != plan["files"][rel][1]:
+                raise ValueError("Archived personal original changed. Keep both copies.")
+            continue
+        if rel in plan.get("conflicts", []):
+            raise ValueError("Conflicting personal records. Preserve both and resolve separately.")
         new = profile.LEGACY[rel]
         current = content(target, rel)
         if digest(current) != plan["files"][rel][1]:
@@ -183,7 +209,7 @@ def apply(target, space, folder):
         add("skill", rel, data, old)
     if plan.get("metadata"):
         meta = a.parse(content(target, ".skillkit-meta.json"))
-        if meta.get("name") != "knowledge-guide" or meta.get("version") != plan["from"]:
+        if meta.get("name") != "knowledge-guide" or meta.get("version") not in (plan["from"], "v"+plan["from"]):
             raise ValueError("SkillKit metadata mismatch.")
         meta.update(version=plan["to"], updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
         add("skill", ".skillkit-meta.json", a.encode(meta), plan["metadata"])
@@ -213,11 +239,17 @@ def restore(target, space, folder, write):
             raise ValueError("Invalid restore target.")
         prior = content(backup, str(i)) if row["prior"] is not None else None
         current = a.read(path)
-        if [digest(prior), digest(current)] != index[str(path)]:
+        expected_before, expected_after = index[str(path)]
+        if digest(prior) != expected_before:
+            raise ValueError("Damaged backup. Preserve both copies.")
+        if digest(current) == expected_before:
+            continue  # This file is already back, or an interrupted run never changed it.
+        if digest(current) != expected_after:
             raise ValueError("Modified since upgrade. Preserve newer changes first.")
         changes[path] = (current, prior)
-    if write:
-        a.apply_files(changes, folder / "before-restore")
+    if write and changes:
+        name = "before-restore-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        a.apply_files(changes, folder / name)
     return {"action": "restored" if write else "preview", "files": len(changes),
             "next": "Check client connections and adapter versions separately."}
 
@@ -225,7 +257,7 @@ def restore(target, space, folder, write):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("target")
-    ap.add_argument("--base", help="pristine old release folder")
+    ap.add_argument("--base", help="Optional clean old release for a full text diff. Required for unlisted editions.")
     ap.add_argument("--space", default=str(profile.default()))
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--prepare", action="store_true")
@@ -244,9 +276,7 @@ def main():
         elif args.apply:
             result = apply(target, space, args.apply)
         else:
-            if not args.base:
-                ap.error("--base is required for comparison")
-            plan = inspect(target, Path(args.base).resolve(strict=True), space)
+            plan = inspect(target, Path(args.base).expanduser().absolute() if args.base else None, space)
             result = prepare(plan) if args.prepare else {k:v for k,v in plan.items() if k!="files"}
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, OSError, RuntimeError, TypeError, KeyError) as e:

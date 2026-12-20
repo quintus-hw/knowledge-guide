@@ -2,11 +2,21 @@
 
 **An AI tutor for the moment you know you're lost but can't name what you're missing.**
 
-**English** · [简体中文](README.zh-CN.md) · [Download 5.0.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.0.0/knowledge-guide-5.0.0.zip) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [Download 5.1.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.1.0/knowledge-guide-5.1.0.zip) · [MIT](LICENSE)
 
 Give a file-aware assistant a page of notes, a paper or a semester of coursework. Knowledge Guide helps it trace the gap in your understanding back to your own work, prepare a lesson around it and remember which step you wanted to try for yourself. Even if you come back weeks later.
 
-[Try a lesson](#try-a-lesson) · [Ongoing courses](#weeks-later-you-say-continue) · [Your profile](#your-first-conversation) · [Upgrade](#upgrade-an-existing-setup) · [Recovery](#time-to-prepare-again) · [Evidence](#what-we-tested)
+[Install](INSTALL.md) · [Try a lesson](#try-a-lesson) · [Ongoing courses](#weeks-later-you-say-continue) · [Your profile](#your-first-conversation) · [Upgrade](#upgrade-an-existing-setup) · [Recovery](#time-to-prepare-again) · [Evidence](#what-we-tested)
+
+## Will my next tutor remember me?
+
+Maybe it took six months for your tutor to learn why you ask for the original chart. You need to trace every number back to the paper. A software update should spare you that conversation. **You choose which records to keep and which tutors may use them.**
+
+**Coming from 5.0.0?** Keep your profile, private library and courses without starting over. Version 5.1.0 can compare six public builds offline, including two that predate version metadata. Keep your old folder, unpack the update separately, and give your assistant this request.
+
+> Start with [INSTALL.md](INSTALL.md) in the new package. Run the read-only check on my old installation and edits. Explain what can stay and what needs a decision. Ask before accessing my learner space or changing permissions. Keep the originals and a verified way back.
+
+For a one-off lesson, [start here](#try-a-lesson). A previous conversation alone is no guarantee of a recoverable record. Moving machines or sharing a library across versions? See the [compatibility notes](compatibility/GUIDE.md).
 
 ## The teacher folded back the ninth square
 
@@ -87,7 +97,7 @@ We teach through [whole lessons](references/rehearsal.md). A tutor can study whe
 Download the ZIP above and extract it where your assistant can read it. Or clone this version.
 
 ```bash
-git clone --branch 5.0.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
+git clone --branch 5.1.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
 ```
 
 Keep [SKILL.md](SKILL.md), [references](references/) and [scripts](scripts/) together. Open the parent folder in your assistant, attach a page of your work and try this.
@@ -190,9 +200,24 @@ python -I -B -S scripts/profile.py init --host shared --mode local --use backgro
 
 ### Upgrade an existing setup
 
-For an unmodified installer-managed skill, repeat the original install command from the new release. If you installed manually, stored personal files inside the skill or edited its contents, keep the original and download a clean copy of your previous release. Use [three-way review, migration and rollback](references/upgrade.md). With SkillKit, update the central source and refresh the managed copies.
+From the separate new package, use this read-only check to inspect just the old folder without opening your learner space.
 
-Versions since 4.0 can reuse a compatible 3.x database. Pass its directory with `--library` if you chose another location. Independent histories are never merged automatically. After upgrading, check one active promise and one retired promise in a fresh lesson.
+```bash
+python -I -B -S scripts/onboard.py --target "OLD" --installation-only
+```
+
+To include approved local settings, use `python -I -B -S scripts/onboard.py --host codex`, replacing `codex` with your client. For SkillKit, upgrade the central source and refresh clients through the manager. You can [archive an old profile and keep a custom teaching method](references/upgrade.md) as separate decisions.
+
+| Previous setup | What to expect |
+| --- | --- |
+| 2.0.0 or early RC | Recognize published files by their digests. Keep ambiguous copies separate. |
+| 3.0.0 or 3.2.0 | Review three possible embedded personal documents. Verify any KGE1 library separately. |
+| 4.0.0 or 5.0.0 | Retain profiles and permissions. Leave existing projects in place. |
+| Edited, conflicting or unlisted build | Preserve local changes and use a trusted clean baseline for [review and rollback](references/upgrade.md). |
+
+Use `--peer` for another installation. Pass `--course` for a particular course when you return to it. There is no global course scan.
+
+Versions since 4.0 can reuse a compatible 3.x database. If you chose another location, pass its directory to `scripts/profile.py init` with `--library`. Independent histories are never merged automatically. After upgrading, check one active promise and one retired promise in a fresh lesson.
 
 ## Time to prepare again
 
@@ -280,7 +305,7 @@ You can work entirely in conversation. For continuity, authorize notes in a sepa
 
 An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 5.0.0 reuses the 4.0.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 5.1.0 reuses the 4.0.0 and 5.0.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
@@ -342,6 +367,6 @@ Using one development build of 5.0, we tried the original text, direct instructi
 
 </details>
 
-[Tests](https://github.com/quintus-hw/knowledge-guide/tree/5.0.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
+[Tests](https://github.com/quintus-hw/knowledge-guide/tree/5.1.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
 
 Releases use `major.minor.patch`. Before upgrading, back up the previous installation and your local learner space.

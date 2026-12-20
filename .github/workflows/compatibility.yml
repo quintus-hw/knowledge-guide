@@ -1,0 +1,26 @@
+name: Knowledge Guide compatibility
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['[0-9]*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check contracts and replay upgrades before packaging
+        run: python -I -B -S tools/release.py --build ../kg-release

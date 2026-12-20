@@ -80,6 +80,7 @@ def status(host=None, package=ROOT):
         info["choice"] = spec["host"]
     if spec and spec["mode"] == "session":
         return dict(info, state="session", next="Teach without cross-course records.")
+    legacy = [i for i in LEGACY if (package / i).is_file()]
     if spec:
         space = local(spec["space"])
         paths = {}
@@ -100,11 +101,20 @@ def status(host=None, package=ROOT):
         if "background" in spec["use"] and memo.exists():
             paths["maintenance"] = str(memo)
         no_profile = "background" in paths and not (space / "profile/learner-profile.md").exists()
-        return dict(info, state="review" if missing else "linked", paths=paths, missing=missing,
+        if legacy:
+            info["in_package"] = legacy
+        if "library" in paths:
+            from kg_compat import library_state
+            try:
+                library_state(Path(paths["library"]))
+            except (ValueError, OSError):
+                info["library_review"] = True
+                paths.pop("library")
+        review = bool(legacy or missing or info.get("library_review"))
+        return dict(info, state="review" if review else "linked", paths=paths, missing=missing,
                     needs_introduction=no_profile,
-                    next="Ask before replacing missing data." if missing else
+                    next="Read INSTALL.md. 先核对异常项，保留已有接续选择，可先在本课学习。" if review else
                     INTRO if no_profile else "Use approved material only.")
-    legacy = [i for i in LEGACY if (package / i).is_file()]
     seen = [p for p in ("private/library.sqlite3", "profile", "examples", "customizations")
             if (default() / p).exists()]
     return dict(info, state="review" if seen or legacy else "first",

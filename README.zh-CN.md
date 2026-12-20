@@ -2,11 +2,21 @@
 
 **让 AI 当你的老师，从你还说不清哪里没懂的时候开始。**
 
-[English](README.md) · **简体中文** · [下载 5.0.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.0.0/knowledge-guide-5.0.0.zip) · [MIT](LICENSE)
+[English](README.md) · **简体中文** · [下载 5.1.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.1.0/knowledge-guide-5.1.0.zip) · [MIT](LICENSE)
 
 把一页卡住的讲义、一篇想读透的论文，或一整学期的材料交给能读本地文件的 AI。Knowledge Guide 帮它从你的原稿里找到理解断在哪一步，为你准备一堂课。隔了几周再回来，这个老师还应该知道，哪一步你想留给自己做。
 
-[试一堂课](#试一堂课) · [长期学习](#几周之后只说一句继续) · [个人资料](#第一次见面) · [升级](#从旧版升级) · [压缩后重备](#给老师重新备课的时间) · [试课记录](#我们怎样验证)
+[安装助手入口](INSTALL.md) · [试一堂课](#试一堂课) · [长期学习](#几周之后只说一句继续) · [个人资料](#第一次见面) · [升级](#从旧版升级) · [压缩后重备](#给老师重新备课的时间) · [试课记录](#我们怎样验证)
+
+## 升级后，老师还记得我吗？
+
+你可能花了半年，才让老师明白“给我看原图”有时是为了回查论文里的数字。更新软件不应该让你重讲这半年。**已有资料放在原处，愿意带走什么、交给哪些老师，由你决定。**
+
+**从 5.0.0 升级？** 原来的个人空间、私人经验库和课程可以继续用，无需重新介绍自己。5.1.0 能在本机比对六个公开旧版，包括早期没有版本号的包。保留旧目录，先把新版解压到别处。可以把这段话直接发给安装助手。
+
+> 请先读新包的 [INSTALL.md](INSTALL.md)，用只读诊断核对旧安装和改稿。告诉我哪些能照旧，哪些需要商量。先问我再访问个人空间或改变共享范围，保留原件和可回退的备份。
+
+只想试用，可以直接[开课](#试一堂课)。如果旧资料只在聊天里，新版无法凭空恢复。换机器、旧包里有个人档案、多个版本并存时，先看[不同版本怎样接续](compatibility/GUIDE.md)。
 
 ## 老师把第九格折了起来
 
@@ -87,7 +97,7 @@
 下载上面的 ZIP，解压到助手能读取的目录。也可以克隆对应版本。
 
 ```bash
-git clone --branch 5.0.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
+git clone --branch 5.1.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
 ```
 
 保留 [SKILL.md](SKILL.md)、[references](references/) 和 [scripts](scripts/) 的相对位置。打开 `knowledge-guide` 的上一级目录，附上你自己的材料，试着发下面这句话。
@@ -190,9 +200,24 @@ python -I -B -S scripts/profile.py init --host shared --mode local --use backgro
 
 ### 从旧版升级
 
-用原安装器且没有改过文件，可以在新发布包中重复原安装命令。手工安装、技能包内有旧档案或自行改过教学内容时，保留旧目录，取当年同版的干净发布包，按[三方比较、迁移和撤回](references/upgrade.md)做。使用 SkillKit 时只升级中央源，再刷新客户端。
+从独立的新包运行只读诊断。如果只想检查旧安装，先用这一条，不读取本机个人空间。
 
-从 4.0 起沿用兼容的 3.x 经验库。库在其他位置可用 `--library` 指定所在目录。两个不同的库先核对各自历史，不会自动拼接。升级后试一条该记住的约定和一条已结束的约定，看老师能否分清。
+```bash
+python -I -B -S scripts/onboard.py --target "旧技能目录" --installation-only
+```
+
+若要一并核对已授权的接续设置，改用 `python -I -B -S scripts/onboard.py --host codex`，按实际客户端替换 `codex`。SkillKit 用户只更新中央源，再刷新原客户端。**只封存旧档、继续采用自改讲法**可以分开选，详见[审核与回退](references/upgrade.md)。
+
+| 原有环境 | 处理方式 |
+| --- | --- |
+| 2.0.0、早期 RC | 用已发布文件的指纹识别。认不准就单独比较，保留旧版 |
+| 3.0.0、3.2.0 | 三类旧文档经确认后迁出。单独核对 KGE1 经验库 |
+| 4.0.0、5.0.0 | 个人空间与批准范围沿用，已有项目留在课程目录 |
+| 自改、冲突或未收录版本 | 先保留本地文件。用可信同版底稿看[三方差异、迁移和撤回](references/upgrade.md) |
+
+`--peer` 可核对另一份安装。只在需要接手某门旧课程时加 `--course`，无需扫描所有课程。
+
+从 4.0 起沿用兼容的 3.x 经验库。库在其他位置时，用 `scripts/profile.py init` 的 `--library` 参数指定所在目录。两个不同的库先核对各自历史，不会自动拼接。升级后试一条该记住的约定和一条已结束的约定，看老师能否分清。
 
 ## 给老师重新备课的时间
 
@@ -279,7 +304,7 @@ Pi 与 Oh My Pi 在下一次构建上下文时领取。OpenClaw 跳过未压缩�
 
 第三个工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
 
-5.0.0 沿用 4.0.0 的个人空间与经验库。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。升级前请备份，并避免不同版本同时写入。发布包不含个人档案、课程教案、真实对话或数据库。
+5.1.0 沿用 4.0.0 和 5.0.0 的个人空间与经验库。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。升级前请备份，并避免不同版本同时写入。发布包不含个人档案、课程教案、真实对话或数据库。
 
 实验工具只用于模拟材料。可选的 JavaScript 调度模块需要兼容宿主与明确许可。两者都不会在后台运行。
 
@@ -343,6 +368,6 @@ python scripts/experience.py ../my-private-library list
 
 </details>
 
-[查看测试](https://github.com/quintus-hw/knowledge-guide/tree/5.0.0/tests) · [阅读研究方法](references/inquiry.md) · [版本历史](https://github.com/quintus-hw/knowledge-guide/releases)
+[查看测试](https://github.com/quintus-hw/knowledge-guide/tree/5.1.0/tests) · [阅读研究方法](references/inquiry.md) · [版本历史](https://github.com/quintus-hw/knowledge-guide/releases)
 
 正式版本使用 `主版本.次版本.修订号`。安装或更新前，先保留旧目录与本机个人空间。
