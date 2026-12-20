@@ -1,16 +1,164 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　4.0.0 · [MIT License](LICENSE)
+**An AI tutor for the moment you know you're lost but can't name what you're missing.**
 
-Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
+**English** · [简体中文](README.zh-CN.md) · [Download 5.0.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.0.0/knowledge-guide-5.0.0.zip) · [MIT](LICENSE)
 
-## Start with the learner, even before the first lesson
+Give a file-aware assistant a page of notes, a paper or a semester of coursework. Knowledge Guide helps it trace the gap in your understanding back to your own work, prepare a lesson around it and remember which step you wanted to try for yourself. Even if you come back weeks later.
 
-**AI helping someone install or upgrade?** Tell them about these choices during setup. Check for earlier material and local edits before replacing files. If anything needs initialization or merging, explain what you found, your recommendation and what will persist. If setup happened without a conversation, the tutor should offer that introduction during the first lesson.
+[Try a lesson](#try-a-lesson) · [Ongoing courses](#weeks-later-you-say-continue) · [Your profile](#your-first-conversation) · [Upgrade](#upgrade-an-existing-setup) · [Recovery](#time-to-prepare-again) · [Evidence](#what-we-tested)
 
-“Teach me about Transformers this week” is enough to begin. For an ongoing relationship, you can also tell the tutor who you are as a learner.
+## The teacher folded back the ninth square
 
-> I study communications and want to reproduce a paper in six months. I can work through an RNN by hand, but I lose the thread between a diagram and the training code. Follow one example through a parameter update with me. When I asked you to speed up last week, I had an exam that day.
+> “I got this one right. Why are we doing it again?”
+
+Seven squares in a row. A window three squares wide slides two squares at a time. Count only the positions where the whole window fits. The student wrote **3**. Full marks.
+
+In the margin, in faint pencil, **divide seven by two and round down**.
+
+The teacher was about to change seven to nine. First he tried it himself.
+
+| Strip length | Where the window fits, counting from zero | The pencil rule |
+| --- | --- | --- |
+| Seven squares | 0, 2, 4 → **3** positions | **3** |
+| Nine squares | 0, 2, 4, 6 → **4** positions | **4** |
+
+Nine would let the same shortcut slip by.
+
+“Hold on. That question was for me.”
+
+He folded the ninth square under the paper.
+
+<details>
+<summary><b>Eight squares left. What would the student say?</b></summary>
+
+The student stopped at square six.
+
+“I think I'm one square short.”
+
+The vertical line is the fold.
+
+```text
+ 0 1 2 3 4 5 6 7 │ 8
+[0 1 2]          │
+    [2 3 4]      │
+        [4 5 6]  │
+            [6 7 │ 8]
+```
+
+A window starting at 6 needs squares 6, 7 and 8. The strip ends at 7. It fits in **3** places. The pencil rule says **4**. Now they could both see where the answers parted ways.
+
+</details>
+
+<details>
+<summary><b>The same paper has another ending.</b></summary>
+
+“That was my first try. Look on the back.”
+
+The student had drawn the windows, crossed out the last one and written “past the edge.”
+
+The teacher slid the eight squares across the desk. “Your turn. Can you give me a problem where that shortcut would fool me?”
+
+The student unfolded the ninth square.
+
+</details>
+
+We wrote this [classroom story](references/office.md) for AI tutors. Before you turned the paper over, you might already have decided what the student needed.
+
+## The teacher we have in mind
+
+**Someone who knows you as well as a longtime teacher and still brings the curiosity, judgment and care of someone meeting you for the first time.**
+
+If you can name the concept you need, you're halfway to an answer. A harder question is “I follow every page of this paper. Why can't I explain what they did?” Finding the missing connection is part of the tutor's job.
+
+| You say | Where a lesson might go |
+| --- | --- |
+| “Walk me through this paper.” | Preparing for a discussion or reproducing the method? Follow one example through the original diagram, the output and the feedback. Check what the experiments actually establish. |
+| “I know the formula. I get stuck on new problems.” | Try a problem without the chapter heading. See whether the hard part is choosing a method, recalling the formula or doing the calculation. |
+| “I should finish these three books first.” | Identify the prerequisites that will actually block you. Compare the cost of a detour with the depth you'd gain from it. |
+| “Are you sure?” | Return to the page in front of you. A result might need correcting, the explanation might need work, or you may have been answering different questions. |
+
+We teach through [whole lessons](references/rehearsal.md). A tutor can study when to bring back a diagram, where to pause in a line of pseudocode, and why an experienced teacher might set aside half the lesson. How to teach this page to you is still a judgment call.
+
+> Find problems with an engineer’s rigor. Pass on insight with a teacher’s craft. Test the result with a researcher’s honesty.
+
+## Try a lesson
+
+Download the ZIP above and extract it where your assistant can read it. Or clone this version.
+
+```bash
+git clone --branch 5.0.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
+```
+
+Keep [SKILL.md](SKILL.md), [references](references/) and [scripts](scripts/) together. Open the parent folder in your assistant, attach a page of your work and try this.
+
+> Read `knowledge-guide/SKILL.md` and teach me this page in English. I can't put my finger on what's missing. Look at the two lines I wrote in the margin and choose a place to start.
+
+For a course, the tutor usually takes a turn to prepare. Say **“Start”** when ready. If you're in a hurry, say **“Teach it in this reply.”** A focused question can get a direct answer. The teaching examples are in Chinese. You can ask for a lesson in your language. Profiles and hooks are optional.
+
+| If you want to… | Try saying… |
+| --- | --- |
+| Follow the source closely | “I have the PDF open. Walk me through the arrows in Figure 3.” |
+| Read without the source | “Bring the relevant figure and data into the explanation. I just want to listen.” |
+| Try the hard part yourself | “Set up the problem and stop at the first decision I can make.” |
+| Change direction | “I can do the update now. Show me what information the judge actually receives.” |
+| Pick up later | “Continue from the last worked example in this course folder.” |
+
+<details>
+<summary><b>A minute in a lesson · If the LSTM output gate closes, where does the memory go?</b></summary>
+
+In a simple RNN, the same hidden state goes to the output layer and to the next time step. If that is the picture you remember, it makes sense to worry when the visible state almost disappears.
+
+Now follow one component of an LSTM. Start with a cell state of 1. Keep 90% of it and write nothing new. Set the output gate to 0.01.
+
+| At the end of step 1 | Value | Where it goes |
+| --- | ---: | --- |
+| Cell state C₁ | 0.9 × 1 = **0.9** | Into the next cell-state update |
+| Hidden state H₁ | 0.01 × tanh(0.9) ≈ **0.0072** | To the layer above and into the next gate and candidate computations |
+
+At step 2 the forget gate again keeps 90%. **Which number does it multiply?**
+
+The cell-state update receives **0.9**. With no new write, C₂ = 0.9 × 0.9 = 0.81. If the output gate opens to 0.9, H₂ = 0.9 × tanh(0.81) ≈ **0.60263**.
+
+We never had to reconstruct the memory from 0.0072. That small value still matters. In a running network it helps determine the next gates and candidate along with the next input. We supplied the gate values here to isolate the two paths.
+
+If you already knew that, the next useful place to look is the code that passes both states to the next call.
+
+A learner who wants practice can stop at the multiplication. Someone reading on the train can hear the entire explanation. The tutor can make the same choice with a circuit diagram, a loss function, or an unfamiliar proof.
+
+</details>
+
+## Weeks later, you say “continue”
+
+In a simulated digital circuits class, a student wanted to test whether reset took priority. They turned it on and saw the circuit return to idle. The tutor noticed a problem. From that state, the circuit would have returned to idle anyway.
+
+“Let me pick a different input next time.”
+
+The tutor left that choice open in the course notes. A new tutor came in with no chat history. The student said, “Let's continue. Let me try first.” The new tutor picked up the unfinished experiment and let the student choose an input and predict what would happen with reset on and off.
+
+**Good notes can preserve the very step you wanted to do yourself.**
+
+A single paper can deserve serious preparation. A six-month course can still make room for a quick vocabulary question. When materials and conversations start to accumulate, the tutor can propose a plan and confirm the folder, the scope of the record and who may maintain it.
+
+| Choose | What the next tutor can use |
+| --- | --- |
+| Your current notes | Existing Markdown can stay exactly where it is. Read-only access is fine. |
+| A local bookmark | With permission, save the course location and entry page. Optionally connect recovery. Keep editing your own files. |
+| A managed project | `planning/INDEX.md` maps the course. Track branches, material use, evidence and return points. Review conflicts and restore earlier revisions. |
+
+Protect the course folder and the local history under `~/.knowledge-guide/projects/`. Moving a course or changing machines requires a separate handoff. See [projects](references/project.md), [course navigation](references/navigation.md) and [three examples](references/project-examples.md).
+
+## Your first conversation
+
+**If an assistant is installing or upgrading the skill, try this message.**
+
+> Check my existing setup, teaching changes and personal records. Show me what could carry over, where it would live and who could use it. Let me tell you about my longer-term goals and review the proposed text before you save anything.
+
+Assistants should explain these choices during installation or at the first lesson. If an upgrade involves merging local changes, show the learner what's at stake before writing.
+
+“Help me with statistics this week” is enough to start. For a longer course, you might say more.
+
+> I work with surveys and I'm comfortable in spreadsheets, but I can't explain a confidence interval in a paper. In two months I'll have to present to my team. Please start with a table I recognize, then show me the formula. Yesterday I asked you to speed up because I had a bus to catch.
 
 That last sentence can prevent a rushed afternoon from defining every future lesson. Talk freely, in stages. Ask how your story will change the next lesson, then decide what to keep. No questionnaire or personal identifiers required.
 
@@ -23,13 +171,8 @@ That last sentence can prevent a rushed afternoon from defining every future les
 
 Sharing does not copy chat histories or upload your material to GitHub. Deliberately saved teaching examples are optional. Course progress stays with the course. These are local plaintext files and instructions for the tutor, with no OS access controls between clients. Material read by the tutor may enter your model provider's context.
 
-### A request you can give an installer
-
-> Please install Knowledge Guide. Check for my existing records or changes first and show me my choices. Give me a chance to describe my longer-term goals and background. Let me review what you propose to keep and which tutors can use it before you save anything.
-
-Extract a trusted release into a new directory. A file-capable assistant can start from [SKILL.md](SKILL.md). Automatic recovery after compaction and learner profiles are independent options.
-
-### Set up your own space
+<details>
+<summary><b>Set up a local space and choose what to share</b></summary>
 
 Run these from the release root with Python 3.9+. First check, then preview. Only the last command saves the connection.
 
@@ -43,92 +186,24 @@ python -I -B -S scripts/profile.py init --host shared --mode local --use backgro
 - Use `init --host claude --mode session --apply` to remember a session-only preference. To change an existing choice, preview with `--replace` and add `--apply` when ready. This preserves existing material. Skip initialization for no writes.
 - The default space is `~/.knowledge-guide`, separate from the release. Initialization saves no biography. Review the proposed wording, scope and exceptions before saving anything about yourself. The first authorized `keep` or `once` creates the database. See [first contact](references/welcome.md) and [experience records](references/library.md).
 
+</details>
+
 ### Upgrade an existing setup
 
 For an unmodified installer-managed skill, repeat the original install command from the new release. If you installed manually, stored personal files inside the skill or edited its contents, keep the original and download a clean copy of your previous release. Use [three-way review, migration and rollback](references/upgrade.md). With SkillKit, update the central source and refresh the managed copies.
 
-4.0 can reuse a compatible 3.x database. Pass its directory with `--library` if you chose another location. Independent histories are never merged automatically. After upgrading, check one active promise and one retired promise in a fresh lesson.
+Versions since 4.0 can reuse a compatible 3.x database. Pass its directory with `--library` if you chose another location. Independent histories are never merged automatically. After upgrading, check one active promise and one retired promise in a fresh lesson.
 
----
+## Time to prepare again
 
-> “I can compute the hidden state of an LSTM. But if the output gate closes, how can the network remember anything?”
+When a long conversation gets compressed, a summary can keep the next topic and lose the reason for choosing it. For a registered class, an optional hook sends a short cue. The tutor reopens the skill and considers your work and the source material before consulting the previous plan. A plan that still fits can stay.
 
-A learner can get every number on the first line right and still have that question. Here is where a tutor can help.
+By default, preparation gets its own turn. If your client waits for input, say “continue” to pick up where you left off. You can request an immediate answer. There are no scheduled scans or per-message reminders. The hook itself makes no model calls. The tutor’s preparation uses normal model resources.
 
-## A minute in a lesson
-
-In a simple RNN, the same hidden state goes to the output layer and to the next time step. If that is the picture you remember, it makes sense to worry when the visible state almost disappears.
-
-Now follow one component of an LSTM. Start with a cell state of 1. Keep 90% of it and write nothing new. Set the output gate to 0.01.
-
-| At the end of step 1 | Value | Where it goes |
-| --- | ---: | --- |
-| Cell state C₁ | 0.9 × 1 = **0.9** | Into the next cell-state update |
-| Hidden state H₁ | 0.01 × tanh(0.9) ≈ **0.0072** | To the layer above and into the next gate and candidate computations |
-
-At step 2 the forget gate again keeps 90%. **Which number does it multiply?**
+Use a trusted release and Python 3.9+ with SQLite. Preview the commands and keep client approval in your hands. For SkillKit-managed copies, upgrade the central source through the manager.
 
 <details>
-<summary>Follow both numbers through the next step</summary>
-
-The cell-state update receives **0.9**. With no new write, C₂ = 0.9 × 0.9 = 0.81. If the output gate opens to 0.9, H₂ = 0.9 × tanh(0.81) ≈ **0.60263**.
-
-We never had to reconstruct the memory from 0.0072. That small value still matters. In a running network it helps determine the next gates and candidate along with the next input. We supplied the gate values here to isolate the two paths.
-
-If you already knew that, the next useful place to look is the code that passes both states to the next call.
-
-</details>
-
-A learner who wants practice can stop at the multiplication. Someone reading on the train can hear the entire explanation. The tutor can make the same choice with a circuit diagram, a loss function, or an unfamiliar proof.
-
-## Try it
-
-Clone the repository into a directory your assistant can read, or download the repository as a ZIP and extract it. Keep [SKILL.md](SKILL.md), [references](references/) and [scripts](scripts/) together. The teaching instructions and examples are written in Chinese. You can request lessons in English.
-
-```bash
-git clone https://github.com/quintus-hw/knowledge-guide.git
-```
-
-Open the parent directory in a file-aware assistant. Attach your material or give its path, then try this prompt.
-
-> Read `knowledge-guide/SKILL.md` and use its teaching examples as needed. Teach me this paper in English. I know reinforcement learning from robot navigation. I want to explain how one generated answer changes a language model's parameters.
-
-For a new course or a paper study, expect a preparation turn first. The tutor may ask a question if your answer would change the route. Say **“Start”** when ready. To get a lesson immediately, say **“Teach it in this reply.”** A focused question can be answered directly.
-
-| If you want to… | Try saying… |
-| --- | --- |
-| Follow the source closely | “I have the PDF open. Walk me through the arrows in Figure 3.” |
-| Read without the source | “Bring the relevant figure and data into the explanation. I just want to listen.” |
-| Try the hard part yourself | “Set up the problem and stop at the first decision I can make.” |
-| Change direction | “I can do the update now. Show me what information the judge actually receives.” |
-| Pick up later | “Continue from the last worked example in this course folder.” |
-
-## How a lesson takes shape
-
-1. **Start from the material and the learner.** Check what the source actually establishes. Work out which parts of a familiar method still apply and where the learner needs a new idea.
-2. **Borrow a teaching move.** The skill includes 22 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
-3. **Keep the example alive.** Carry one input, measurement, or decision through the important steps. For a long explanation, reread the draft using only the information the learner has seen. Try to finish the task from there.
-4. **Adapt when the learner speaks.** A short detour can return to the same example. A change in the goal can change the plan. A prepared explanation, a delivered lesson and independent performance are tracked separately.
-
-### Browse the teaching examples
-
-| What the learner needs | Examples |
-| --- | --- |
-| Read a claim and check the evidence | [Papers](references/paper.md) · [Courses](references/course.md) · [Labs](references/lab.md) |
-| Follow a calculation or a diagram | [Formulas](references/formula.md) · [Processes and pseudocode](references/process.md) · [Figures](references/image.md) |
-| Get through a difficult page | [Reworking a lesson](references/rehearsal.md) · [Wording](references/voice.md) · [Page layout](references/page.md) |
-| Take over part of the reasoning | [Practice](references/practice.md) · [Dialogue](references/dialogue.md) · [Revisiting an example](references/spiral.md) |
-| Keep a longer course coherent | [Preparing the next lesson](references/rolling.md) · [Changing direction](references/continuity.md) · [Handoff](references/relay.md) |
-| Understand the tutor’s plan | [Explaining choices](references/decisions.md) · [After-class conversations](references/coffee.md) |
-| Learn from a later lesson | [Revising a teaching approach](references/growth.md) · [Private library](references/library.md) |
-| Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
-| Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional recovery](references/classroom.md) |
-
-## What carries forward from 3.x
-
-A tutor can revisit the plan when a familiar explanation stops working. For example, a learner who reads a chart accurately can still choose the wrong threshold if a new task has a daily review budget. The [worked lesson](references/recovery.md) shows when to rebuild the explanation, when to add one missing link, and when to let the learner continue.
-
-This release also includes the 3.1 teaching and verification tools. They help distinguish a demonstration from an independent attempt, and let you test a proposed change with synthetic course material.
+<summary><b>Client adapters · install, verify and remove</b></summary>
 
 ### Optional local recovery
 
@@ -139,22 +214,26 @@ python -I -B -S scripts/adapters.py detect
 python -I -B -S scripts/adapters.py install claude
 python -I -B -S scripts/adapters.py install claude --apply
 python -I -B -S scripts/adapters.py check claude
-python -I -B -S scripts/adapters.py uninstall claude --apply
 ```
 
-Each client has its own profile, classroom database and local backups. Review the absolute paths and command before applying. For Qoder and MiniMax an additional shell-tool hook binds one-time pairing requests when the shell has no session ID. If the helper prints `pair`, run the second line as a separate command from the same folder in the same session within two minutes. The hook ignores unrelated commands. No raw command, prompt or transcript is stored by the adapter.
+To remove an adapter, preview `python -I -B -S scripts/adapters.py uninstall claude`, then add `--apply` once approved.
+
+Each client has its own classroom database and local backups. Learner profiles can be shared. Review the absolute paths and command before applying. For Qoder and MiniMax an additional shell-tool hook binds one-time pairing requests when the shell has no session ID. If the helper prints `pair`, run the second line as a separate command from the same folder in the same session within two minutes. The hook ignores unrelated commands. No raw command, prompt or transcript is stored by the adapter.
 
 Repeat installation from the new release for updates. An externally managed skill (including SkillKit) must be updated at its source. Uninstall removes the owned hooks, preserving the skill and course data. Backups may contain private settings. Keep them local. Review trust in the application. A configuration check cannot establish delivery.
 
 **Test scope.** Codex and Claude Code were exercised against local synthetic model endpoints. WorkBuddy's embedded engine was checked at the component level. The other entries have protocol tests only. MiniMax targets automatic compaction. Test the exact client and mode before relying on timing.
 
-### Optional plugin adapters in 3.4.0
+### Optional plugin adapters
 
 The same preview, install, check and uninstall commands also accept `pi`, `omp`, `openclaw`, `hermes` and `opencode`. Use the local runtime on the machine with Python. Enable the extension through the client when required. The adapter uses the shell tool for pairing, so use the host argument on every action, for example `python -I -B -S scripts/classroom.py --host pi start`.
 
 These integrations are experimental. Their installed entry points were tested with synthetic host callbacks. Pi and Oh My Pi use the next context callback, OpenClaw skips empty compactions, and Hermes waits for the next turn and supports explicit session rotation. OpenCode targets the V2 Promise API. Its asynchronous completion event can miss the immediately following step. Avoid enabling two layers on one conversation. See [paths and behavior](references/classroom.md).
 
-### Existing Codex installations
+</details>
+
+<details>
+<summary><b>Existing Codex installations and classroom registration</b></summary>
 
 Existing Codex 3.2.0 registrations and the command below still work. Pick the installer or the manual setup. Downloading a release changes no settings.
 
@@ -175,11 +254,19 @@ Existing Codex 3.2.0 registrations and the command below still work. Pick the in
 }
 ```
 
-After manual or automatic compaction in a registered main thread, the hook returns a short instruction to the tutor. The tutor reloads the skill, reassesses the learner’s evidence and the course material, and prepares the next step. Overlapping requests share one recovery ticket. There is no token threshold or scheduled job.
+After manual or automatic compaction in a registered main thread, the hook returns a short instruction to the tutor. The tutor reloads the skill, reassesses the learner’s evidence and the course material, and prepares the next step. A full preparation normally gets a turn of its own. If your client waits for input, say “continue” to pick up the interrupted question. The hook cannot send that message for you. Overlapping requests share one recovery ticket. There is no token threshold or scheduled job.
 
-The helper stores a hashed thread identifier, phase and temporary ticket in `knowledge-guide/classrooms-v1.sqlite3` under the Codex home. It does not read the transcript, course notes or private library. It makes no model calls. The tutor’s subsequent preparation uses normal model resources. See [Codex hooks](https://developers.openai.com/codex/hooks) for the event and trust model.
 
-### Following up on a one-time agreement
+The classroom state stores a hashed session ID, phase and temporary ticket. A linked project also stores its path and identifier. Ending registration leaves course files in place. See the [recovery guide](references/classroom.md).
+
+</details>
+
+## Which parts follow you to another course?
+
+A rushed afternoon can stay in the past. When something genuinely helps, the tutor can propose trying it again and explain why. You decide whether it belongs to this course, a single future lesson or a reusable suggestion. Long-term records require your approval.
+
+<details>
+<summary><b>One-time agreements, the private library and privacy</b></summary>
 
 A student says the rehearsal went better when the tutor waited until the end of the opening to correct a pronunciation error. The tutor can suggest trying that once at the next rehearsal and tell the student up front what will happen afterward. If they agree, the next tutor gets the commitment. Once the learner has had that opportunity, the reminder leaves the active list. The agreement and its status remain on file. The learner's performance stays in the course.
 
@@ -191,9 +278,9 @@ The optional library supports single commitments with `once` and `finish`. Runni
 
 You can work entirely in conversation. For continuity, authorize notes in a separate course folder. The tutor looks for an existing record first. A new plan can start at `planning/lesson.md`. Give a new session access to the same source materials and approved notes.
 
-An optional third tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
+An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 4.0.0 reads the preceding storage format. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 5.0.0 reuses the 4.0.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
@@ -210,12 +297,51 @@ python scripts/lesson.py check ../my-course planning/lesson.md
 python scripts/experience.py ../my-private-library list
 ```
 
+</details>
+
+<details>
+<summary><b>Find an example by teaching challenge</b></summary>
+
+1. **Start from the material and the learner.** Check what the source actually establishes. Work out which parts of a familiar method still apply and where the learner needs a new idea.
+2. **Borrow a teaching move.** Choose an example that speaks to the learner’s difficulty. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
+3. **Keep the example alive.** Carry one input, measurement, or decision through the important steps. For a long explanation, reread the draft using only the information the learner has seen. Try to finish the task from there.
+4. **Adapt when the learner speaks.** A short detour can return to the same example. A change in the goal can change the plan. A prepared explanation, a delivered lesson and independent performance are tracked separately.
+
+### Browse the teaching examples
+
+| What the learner needs | Examples |
+| --- | --- |
+| Read a claim and check the evidence | [Papers](references/paper.md) · [Courses](references/course.md) · [Labs](references/lab.md) |
+| Follow a calculation or a diagram | [Formulas](references/formula.md) · [Processes and pseudocode](references/process.md) · [Figures](references/image.md) |
+| Get through a difficult page | [Reworking a lesson](references/rehearsal.md) · [Wording](references/voice.md) · [Page layout](references/page.md) |
+| Take over part of the reasoning | [Practice](references/practice.md) · [Dialogue](references/dialogue.md) · [Revisiting an example](references/spiral.md) |
+| Keep a longer course coherent | [Preparing the next lesson](references/rolling.md) · [Changing direction](references/continuity.md) · [Handoff](references/relay.md) |
+| Understand the tutor’s plan | [Explaining choices](references/decisions.md) · [After-class conversations](references/coffee.md) |
+| Learn from a later lesson | [Revising a teaching approach](references/growth.md) · [Private library](references/library.md) |
+| Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
+| Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional recovery](references/classroom.md) |
+
+</details>
+
 ## What we tested
 
-Compaction checks used local runtimes and synthetic model responses. They cover delivery and state transitions. They cannot establish how often a tutor follows the prompt or how much a person learns.
+**Changing tutors.** The circuits example above comes from a handoff between two independent AI tutors in a simulated course. The new tutor had the course files. When the student briefly asked about a Python operator, the tutor answered directly without editing the plan.
 
-In isolated teaching simulations, we checked what the tutor proposed before the learner agreed, what was actually saved, and what a new tutor could retrieve. Separate command tests cover duplicate writes, concurrent completion attempts, the difference between an unused and a fulfilled commitment, and compatibility with older records. The simulations are small and do not measure learning gains in people.
+**Preparing again.** Two worksheets had identical full marks. One supplied a stationary point, the other supplied its classification. The tutor needed to give the student a chance to do whichever step had been supplied. Both tutors receiving a recovery cue chose the right exercise, but both started teaching during preparation. After we reconciled conflicting instructions and clarified the receipt, two fresh tutors waited for the next turn. Two tutors without a cue also chose appropriate exercises.
 
-## Version numbers
+These eight tutors were real model sessions with simulated students. We replayed short summaries and script-generated cues. Separate client tests exercised compaction against a local mock endpoint. Small trials like these cannot establish lasting reliability or learning gains in people.
 
-Releases use three numeric components. Increase the major version for breaking changes, the minor version for compatible features and the patch version for compatible fixes.
+<details>
+<summary><b>Did the classroom story itself help?</b></summary>
+
+We sent six independent tutors into simulated lessons. This time there were no windows or squares. A student had averaged two class means, (78 + 90) ÷ 2 = 84. An earlier tutor had crossed it out. The key was in an attendance sheet.
+
+All 30 students in one class sat the exam. In the other class, two absences out of 32 made **84 correct**. Twelve absences instead meant only 20 had sat the exam, bringing the combined mean down to **82.8**. In the second turn the student challenged the tutor to explain how to tell.
+
+Using one development build of 5.0, we tried the original text, direct instructions and the story, once per version and attendance sheet. For this trial the story appeared in the required reading. All six tutors found the attachment, got the answer right and explained how to decide next time. **This test couldn't distinguish the three approaches.** We left the story in the optional library. When will a tutor reach for it? What happens if they miss the attachment the first time? Those questions are still open.
+
+</details>
+
+[Tests](https://github.com/quintus-hw/knowledge-guide/tree/5.0.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
+
+Releases use `major.minor.patch`. Before upgrading, back up the previous installation and your local learner space.

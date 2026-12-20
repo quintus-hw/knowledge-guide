@@ -7,7 +7,7 @@ import sys
 from urllib.parse import unquote
 
 
-FOLDERS = {"planning", "lessons", "教案", "学习计划", "教学进度"}
+FOLDERS = {"planning", "lessons", "notes", "教案", "学习计划", "教学进度"}
 NAMES = {"lesson", "syllabus", "mastery", "state", "progress", "plan", "handoff", "continuity"}
 HEADINGS = re.compile(r"^#{1,6}\s+\S.*", re.MULTILINE)
 LINK_START = re.compile(r"\[[^\]\n]*\]\(")

@@ -107,7 +107,7 @@ def _pairing(path, create=False):
     return db
 
 
-def pair(path, name, action, ticket):
+def pair(path, name, action, ticket, course=None):
     """A shell with no session env can ask its own PreToolUse hook to identify it.
 
     No directory guesses. No per-session startup text. Only an explicit, short-lived
@@ -118,6 +118,10 @@ def pair(path, name, action, ticket):
         db.execute("CREATE TABLE IF NOT EXISTS pairing (nonce TEXT PRIMARY KEY, host TEXT, "
                    "expires INTEGER, verb TEXT, ticket TEXT, k TEXT)")
         db.execute("DELETE FROM pairing WHERE expires <= ?", (time.time(),))
+        db.execute("CREATE TABLE IF NOT EXISTS pair_courses (nonce TEXT PRIMARY KEY, course TEXT)")
+        db.execute("DELETE FROM pair_courses WHERE nonce NOT IN (SELECT nonce FROM pairing)")
+        if course:
+            db.execute("INSERT INTO pair_courses VALUES (?,?)", (nonce, course))
         db.execute("INSERT INTO pairing VALUES (?,?,?,?,?,NULL)",
                    (nonce, name, int(time.time()) + 120, action, ticket))
     return nonce
@@ -160,4 +164,8 @@ def consume(path, name, nonce):
         if not row or not row[0]:
             raise ValueError("当前客户端未确认本次配对。检查工具 Hook 或按入口手动备课。")
         db.execute("DELETE FROM pairing WHERE nonce=?", (nonce,))
-    return row
+        course = None
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pair_courses'").fetchone():
+            course = db.execute("SELECT course FROM pair_courses WHERE nonce=?", (nonce,)).fetchone()
+            db.execute("DELETE FROM pair_courses WHERE nonce=?", (nonce,))
+    return (*row, course[0] if course else None)

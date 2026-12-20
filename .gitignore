@@ -5,6 +5,7 @@ __pycache__/
 Thumbs.db
 .skillkit-meta.json
 /planning/
+**/planning/.kg/
 /lessons/
 /courses/
 /learner-profile.md

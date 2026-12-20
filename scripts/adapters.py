@@ -23,7 +23,9 @@ FILES = ["SKILL.md", "LICENSE"] + ["references/" + n + ".md" for n in
 FILES += ["scripts/" + n for n in ("classroom.py", "kg_hosts.py", "adapters.py", "experience.py",
           "lesson.py", "prepare.py", "teaching_lab.py", "teaching_matrix.mjs", "native.mjs", "hermes_bridge.py",
           "profile.py", "kg_profile.py", "upgrade.py")]
-FILES += ["references/welcome.md", "references/upgrade.md"]
+FILES += ["references/welcome.md", "references/upgrade.md", "references/project.md",
+          "references/project-examples.md", "references/navigation.md",
+          "scripts/project.py", "scripts/kg_map.py", "scripts/kg_notes.py", "references/office.md"]
 
 
 def unique(items):

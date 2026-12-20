@@ -78,7 +78,7 @@ def compact(payload, name):
         message += f"本次操作用 {cli}，保留宿主参数。若返回 pair，在同目录原样运行下一行。"
     if state["state"] == "pending":
         message += (
-            f"继续教学前，从该目录运行 {cli} begin {ticket} "
+            f"本轮用来静默备课。从该目录运行 {cli} begin {ticket} "
             "完整读回 SKILL.md（max_output_tokens 18000；截断用 page 分段），按其中“重新认识这堂课”执行。"
             "只处理本次有效编号；如已在重备中，从未完成处接续。"
         )
@@ -87,10 +87,12 @@ def compact(payload, name):
             "本次重备已开始。接着未完成的部分走，勿再次启动；若入口信息已丢失，"
             "只补所缺部分。参照 SKILL.md 的“重新认识这堂课”。"
         )
+    if state.get("linked"):
+        message += "此课已关联长期项目，按技能入口接手。"
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": message}}
 
 
-def change(action, key, path, requested=None, old_key=None):
+def change(action, key, path, requested=None, old_key=None, course=None):
     if requested is not None and not TICKET.fullmatch(requested):
         raise ValueError("恢复编号无效。")
     if action == "start":
@@ -105,6 +107,11 @@ def change(action, key, path, requested=None, old_key=None):
                          "phase TEXT NOT NULL,ticket TEXT)")
         if action not in ("status",):
             conn.execute("BEGIN IMMEDIATE")
+        if course:
+            if action != "start":
+                raise ValueError("只能在开课时关联项目。")
+            conn.execute("CREATE TABLE IF NOT EXISTS projects(k TEXT PRIMARY KEY, course TEXT NOT NULL)")
+        has_projects = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'").fetchone()
         if action in ("queue", "deliver"):
             conn.execute("CREATE TABLE IF NOT EXISTS wakes (k TEXT PRIMARY KEY, ticket TEXT NOT NULL)")
         if action == "queue" and old_key and old_key != key:
@@ -113,12 +120,16 @@ def change(action, key, path, requested=None, old_key=None):
             if conn.execute("SELECT 1 FROM classes WHERE k=?", (key,)).fetchone():
                 return {"state": "inactive"}
             conn.execute("UPDATE classes SET k=? WHERE k=?", (key, old_key))
+            if has_projects:
+                conn.execute("UPDATE projects SET k=? WHERE k=?", (key, old_key))
             conn.execute("DELETE FROM wakes WHERE k=?", (old_key,))
         if action == "end" and conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='wakes'").fetchone():
             conn.execute("DELETE FROM wakes WHERE k=?", (key,))
         if action == "end":
             conn.execute("DELETE FROM classes WHERE k=?", (key,))
+            if has_projects:
+                conn.execute("DELETE FROM projects WHERE k=?", (key,))
             return {"state": "inactive"}
         if action == "start":
             conn.execute("INSERT OR IGNORE INTO classes VALUES (?, 'active', NULL)", (key,))
@@ -126,6 +137,15 @@ def change(action, key, path, requested=None, old_key=None):
         if not row:
             return {"state": "inactive"}
         phase, ticket = row
+        linked = has_projects and conn.execute("SELECT course FROM projects WHERE k=?", (key,)).fetchone()
+        if course:
+            if linked and linked[0] != course:
+                raise ValueError("本会话已关联另一项目。先确认换课并结束原登记。")
+            if not linked:
+                if phase != "active":
+                    raise ValueError("先处理原来的恢复，再关联项目。")
+                conn.execute("INSERT INTO projects VALUES (?,?)", (key, course))
+                linked = (course,)
         if phase not in PHASES or (phase != "active" and
                                    (not isinstance(ticket, str) or not TICKET.fullmatch(ticket))):
             raise ValueError("本会话的恢复记录损坏。")
@@ -152,6 +172,11 @@ def change(action, key, path, requested=None, old_key=None):
         if row != (phase, ticket):
             conn.execute("UPDATE classes SET phase=?,ticket=? WHERE k=?", (phase, ticket, key))
         status = {"state": phase}
+        if linked:
+            if action in ("signal", "queue", "deliver"):
+                status["linked"] = True
+            elif action in ("start", "status", "begin"):
+                status["project"] = json.loads(linked[0])
         if phase != "active":
             status["ticket"] = ticket
         if deliver:
@@ -174,7 +199,8 @@ def main():
     ap = argparse.ArgumentParser(description="只管理当前主会话的课内恢复，不读取私人库。")
     ap.add_argument("--host", choices=hosts.HOSTS)
     sub = ap.add_subparsers(dest="action", required=True)
-    for verb in ("start", "status", "end"):
+    sub.add_parser("start").add_argument("--project", metavar="ROOT")
+    for verb in ("status", "end"):
         sub.add_parser(verb)
     sub.add_parser("begin").add_argument("ticket", nargs="?")
     sub.add_parser("page", help="分段读本机 SKILL.md，不写入状态").add_argument("number", type=int)
@@ -195,8 +221,17 @@ def main():
         name = args.host or hosts.identify()
         path = hosts.storage(name, ROOT)
         action, ticket = args.action, getattr(args, "ticket", None)
+        course = None
+        if getattr(args, "project", None):
+            import project
+            course = json.dumps(project.open_project(args.project), sort_keys=True)
         if action == "link":
-            key, action, ticket = hosts.consume(path, name, args.nonce)
+            key, action, ticket, course = hosts.consume(path, name, args.nonce)
+            if course:
+                import project
+                stored = json.loads(course)
+                if stored != project.open_project(stored["root"]):
+                    raise ValueError("配对时项目已变化。")
         else:
             spec = hosts.HOSTS[name]
             sid = os.getenv(spec.session) if spec.session else None
@@ -206,21 +241,37 @@ def main():
                 if action != "start" and not path.is_file():
                     print('{"state":"inactive"}')
                     return 0
-                nonce = hosts.pair(path, name, action, ticket)
+                nonce = hosts.pair(path, name, action, ticket, course)
                 print(json.dumps({"state": "pair", "nonce": nonce}))
                 print(hosts.link_command(name, nonce))
                 print("请在同一会话、同一目录原样运行上一行（两分钟内有效）。")
                 return 0
             key = hosts.key_for(name, sid)
-        state = change(action, key, path, ticket)
+        state = change(action, key, path, ticket, course=course)
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
         print(f"课堂状态未确认。{error} 仍可按技能原文备课。", file=sys.stderr)
         return 1
     entry = state.pop("entry", None)
-    print(json.dumps(state))
+    if action == "begin" and state.get("project"):
+        import project
+        link = state["project"]
+        try:
+            # Keep the previous plan out of the opening read, even as tool output.
+            if project.open_project(link["root"]) != link:
+                raise ValueError("Project identity changed")
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, sqlite3.Error, project.zlib.error):
+            state["project"] = {"status": "needs_review", "root": link["root"],
+                                "note": "重新核对项目身份、变动或收课状态。不可从旧摘要继续。"}
+    if action == "finish" and state["state"] == "active":
+        state["handoff"] = ("已收到备课回执，课堂保持登记。压缩后默认本轮在此收束，"
+                            "只简短告诉学生已备好。下一轮直接接上原问题。")
+    print(json.dumps(state, ensure_ascii=False))
     if entry is not None:
         print(f"请读完整入口。若工具省略中间内容，用 page 1 至 page {len(pages(entry))} 分次补读。")
         print(entry)
+        if state.get("project", {}).get("id"):
+            print("项目线索见首行。用 project.py evidence 课程根 --expect 项目id 找原件，"
+                  "看看学生自己做过什么。有了自己的起点后，用 resume 和同一组参数取回旧方案对照。")
         print(f"入口结束 · 仅在完成本次静默重备后回执 finish {state['ticket']}")
     elif state["state"] == "preparing":
         print("上次重备尚在进行。接续该编号，检查 SKILL.md 有无缺页，勿从头重复。")

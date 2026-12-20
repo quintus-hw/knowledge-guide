@@ -32,7 +32,7 @@
 [可选调度模块](../scripts/teaching_matrix.mjs) 只供获准的主控调用，没有后台行为。它不能为当前宿主增添接口。先按实际接口文档核对并绑定方法、字段和返回值。没有真实工具就停在接口检查。演示回执单列，永远不计为教师样本。
 
 1. 主控在房间外冻结问题、对照和判据。给 runMatrix 传 host、由 room 和 prompts 组成的任务数组、以及含 authorized、model、effort、concurrency、forkFields 的选项。forkFields 按实际签名填写，支持 fork_turns 时只传 none，仅支持 fork_context 时传 false。每位老师只看自己的简短工作说明、目录和首句学生原话。
-2. host 绑定 multi_agent_v1__spawn_agent、multi_agent_v1__send_input、multi_agent_v1__read_thread。创建返回 agent_id。后两项接收 target，主控按实际宿主转换字段。observe(read, session, previousTurn) 设置超时，等到同一会话后续一轮完成，仅返回 session、turn、complete 和公开 reply。另行留存获准的可见工具动作与结果指纹，不能记录隐私或推测内部思考。
+2. host 绑定 `multi_agent_v1__spawn_agent`、`multi_agent_v1__send_input` 和本地适配函数 `multi_agent_v1__read_thread`。最后一个是适配器约定的字段名。若宿主实际提供 `mcp__codex_app__read_thread`，将 `target` 转成 `threadId` 后再调用它，核对真实返回。创建返回 `agent_id`。observe(read, session, previousTurn) 设置超时，等到同一会话后续一轮完成，仅返回 session、turn、complete 和公开 reply。另行留存获准的可见工具动作与结果指纹，不能记录隐私或推测内部思考。
 3. host.stage(room) 调下方 Python 工具，返回含目录、模拟主目录、权限、必读入口及禁止再派发的说明。record(receipt) 按房间和轮次在主控侧保存公开回复，调用 record。check(room, number) 检查成功且轮次相符才返回 true。中断后保留已经生成的证据，逐项核对，不能把复跑当作额外成功样本。
 
 工具只在副本内重定向已识别的私人库路径，记录文件指纹及模拟库各类事件数量。stage 的输入指纹与房间初始指纹分开保存。模拟库没有授权内容时保持空白。不要向后续老师传递上一位老师的聊天历史。
@@ -48,6 +48,12 @@ python scripts/teaching_lab.py check LAB cedar
 ~~~
 
 每个房间单独 stage，LAB 用同一个本地实验目录，改版用另一个已去隐私的 CLEAN_SKILL。课程副本允许在 planning 里变化，其他文件改动单列。reply 只给准许留存的教师公开回答，标识来自真实会话。手工演练用明确的模拟标识。工具不替你分派老师、读取其他人的会话或评判教学质量。目录和提示的隔离并非系统级沙箱，不能据此让陌生脚本读取本机资料。
+
+## 把练琴的故事用在我们的教学研究上
+
+一位老师在学生说“你是不是没看附件”之后找到了附件。这足以说明那一次能补救。若想知道学生能否省掉这句提醒，下次就要看说出这句话以前的课堂。若要研究他会不会放下自己沿用很久的解释，换一位新老师帮忙批改别人的答案，只能回答相邻的问题。
+
+有时候两间课的总分都对。把第一道题摊在桌上，看看其中哪一步留给了学生，哪一步已经被题干做掉了。学生这次已经能做的事变了，接下来的题应当跟着变。只换一条不影响判断的旧评语，原本合适的题也可以一字不改。
 
 ## 什么时候结束
 
