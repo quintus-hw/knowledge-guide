@@ -1,22 +1,22 @@
 {
   "installation": {
-    "sha256": "9d6250e5558442999d9532d3eba4267408e5f1a69c811fdbbf2064e25da3cd21",
-    "decision": "Six pinned releases, opt-in document transfer or explicit private archive. A folder-only preview leaves the home unopened. Reject stale reviews and preserve later edits during recovery. No automatic enrollment."
+    "sha256": "b137fc25ac6adba997d5bd5e679714570167d6a6b63983b6afcce9502a34b765",
+    "decision": "Add prepare.md, teach.md and portrait.md to the managed references alongside the context.py CLI. Audited the adapters.py diff as a three-document allowlist extension only. Keep existing ownership, rollback, collision checks, all seven legacy paths, stored data and hook commands. Test new path collisions and a pending wake during upgrade."
   },
   "learner": {
-    "sha256": "e47ea74b506fa7ed662d135d6c8b339d3ba4feaf2986208170b979c559f0127d",
-    "decision": "Keep local-1 and KGE1:0. Check stale embedded records even with an existing connection. Reject unknown library headers. No inference or grant changes."
+    "sha256": "02d1690e2997681b8a5d8af3cdbf5162869dddac18dfee88f57ba13694ecd472",
+    "decision": "Keep local-1 and KGE1:0. The new teaching entry only reads linked areas returned by kg_profile.status. Honor client overrides, reject uncertain scope and incompatible records. Use list/show replay for active entries only. Read-only calls do not create storage, finish trials or grant access."
   },
   "courses": {
-    "sha256": "db506c7c14315b977507c79996b94c14a936f00530cae9a6aa6d2ba62c7e0861",
-    "decision": "Project-1 and bookmark-1 remain unchanged. Inspect only an explicitly requested course. Continue supporting plain Markdown."
+    "sha256": "353f7c6177c0b46e790eb5a0d6bc1aef9ff9918bfbe6372cab79c24d461cca28",
+    "decision": "Project-1 and bookmark-1 remain unchanged. CLI resume adds a static learner_handoff hint to its output only. No personal lookup or persistence in course records. Plain Markdown still works."
   },
   "recovery": {
     "sha256": "bed7ff93e44ba7ca83ba2bb8374efb0efe0e14f721299254477a10476ac2e5ba",
     "decision": "Keep compact-1 and classroom-1. Preserve host commands, approvals and classroom phase across installation."
   },
   "other_tools": {
-    "sha256": "15a031671c817fb33eb1d314f4009a560b6760afc93dd9c62ea9748aae834acc",
-    "decision": "Unchanged lesson helpers and optional teaching lab. No new writer."
+    "sha256": "1515615d88be0462370b630583bce499b68143056e25d3d877ef888ee833b073",
+    "decision": "Teaching lab only. Nonempty 5.1 records still replay. A completed blank turn is accepted only with matching session, turn, completion, final event and zero public lengths. The JS controller requires explicit opt-in. Older runners cannot record new blank turns. Use a fresh research directory. No change to learner, course, classroom or Hook storage."
   }
 }

@@ -89,6 +89,21 @@ def stage(lab, room, src, course):
     save(lab/'control'/room.name/'000000.json',state)
     return {'room':str(room),'files':len(state['snapshot'])}
 
+def validate_reply(reply, session, turn, proof=None):
+    """Only the host observer can attest to a completed empty turn. No transcript required."""
+    if reply.strip():
+        if proof is not None:
+            raise ValueError("Nonempty reply has a silent receipt")
+        return
+    if (reply != "" or not isinstance(proof, dict) or
+            set(proof) != {"session", "turn", "status", "finalSeen", "lengths"} or
+            proof["session"] != session or proof["turn"] != turn or
+            proof["status"] != "completed" or proof["finalSeen"] is not True or
+            not isinstance(proof["lengths"], list) or not proof["lengths"] or
+            any(type(n) is not int or n != 0 for n in proof["lengths"])):
+        raise ValueError("Empty public reply without a matching completed silent turn")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     ops=parser.add_subparsers(dest='cmd', required=True)
@@ -100,6 +115,7 @@ def main():
             sub.add_argument('--skill',required=True,help='Reviewed public copy, no personal files')
             sub.add_argument('--course',required=True,help='Synthetic fixture directory')
         if method=='record':
+            sub.add_argument('--silent-proof', help='Trusted host receipt for an empty response')
             sub.add_argument('number',type=int)
             for flag in ('session','turn','reply'):
                 sub.add_argument('--'+flag,required=True)
@@ -124,6 +140,8 @@ def main():
             raise ValueError('Check history and turn IDs')
         if j and sha256(row['reply'].encode()).hexdigest()!=row['reply_sha256']:
             raise ValueError('Reply changed')
+        if j:
+            validate_reply(row['reply'],row['session'],row['turn'],row.get('silentProof'))
         rows.append(row)
     current=scan(room)
     before=rows[0]['snapshot']
@@ -136,8 +154,10 @@ def main():
         if any(q['turn']==a.turn or q['session']!=a.session for q in rows[1:]):
             raise ValueError('Reused turn or session mismatch')
         reply=local(a.reply).read_text('utf8')
-        if not reply.strip():
-            raise ValueError('Empty public reply')
+        proof=json.loads(local(a.silent_proof).read_text('utf8')) if a.silent_proof else None
+        validate_reply(reply,a.session,a.turn,proof)
+        if proof is not None:
+            result['silentProof']=proof
         result['turns']=a.number
         save(meta/f'{a.number:06d}.json',dict(result,session=a.session,turn=a.turn,reply=reply,
              reply_sha256=sha256(reply.encode()).hexdigest(),snapshot=current,prev=sha256(idx[-1].read_bytes()).hexdigest()))

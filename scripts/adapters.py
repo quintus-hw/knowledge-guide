@@ -22,7 +22,8 @@ FILES = ["SKILL.md", "LICENSE"] + ["references/" + n + ".md" for n in
          "classroom coffee continuity course decisions dialogue formula growth image inquiry lab library page paper practice process recovery rehearsal relay rolling spiral voice".split()]
 FILES += ["scripts/" + n for n in ("classroom.py", "kg_hosts.py", "adapters.py", "experience.py",
           "lesson.py", "prepare.py", "teaching_lab.py", "teaching_matrix.mjs", "native.mjs", "hermes_bridge.py",
-          "profile.py", "kg_profile.py", "upgrade.py")]
+          "profile.py", "kg_profile.py", "upgrade.py", "context.py")]
+FILES += ["references/prepare.md", "references/teach.md", "references/portrait.md"]
 FILES += ["references/welcome.md", "references/upgrade.md", "references/project.md",
           "references/project-examples.md", "references/navigation.md",
           "scripts/project.py", "scripts/kg_map.py", "scripts/kg_notes.py", "references/office.md"]

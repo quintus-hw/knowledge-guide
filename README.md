@@ -2,17 +2,37 @@
 
 **An AI tutor for the moment you know you're lost but can't name what you're missing.**
 
-**English** · [简体中文](README.zh-CN.md) · [Download 5.1.0](https://github.com/quintus-hw/knowledge-guide/releases/download/5.1.0/knowledge-guide-5.1.0.zip) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · **5.2.0** · [Published releases](https://github.com/quintus-hw/knowledge-guide/releases) · [MIT](LICENSE)
 
 Give a file-aware assistant a page of notes, a paper or a semester of coursework. Knowledge Guide helps it trace the gap in your understanding back to your own work, prepare a lesson around it and remember which step you wanted to try for yourself. Even if you come back weeks later.
 
-[Install](INSTALL.md) · [Try a lesson](#try-a-lesson) · [Ongoing courses](#weeks-later-you-say-continue) · [Your profile](#your-first-conversation) · [Upgrade](#upgrade-an-existing-setup) · [Recovery](#time-to-prepare-again) · [Evidence](#what-we-tested)
+[Install](INSTALL.md) · [Try a lesson](#try-a-lesson) · [Research and design](#why-one-tutor-does-three-jobs) · [Ongoing courses](#weeks-later-you-say-continue) · [Your profile](#your-first-conversation) · [Upgrade](#upgrade-an-existing-setup) · [Recovery](#time-to-prepare-again) · [Evidence](#what-we-tested)
+
+## One sentence is enough
+
+> I want to learn about databases.
+
+The tutor may ask what brought you here. “I just want to get our club accounts right” could change the whole lesson. One payment appears twice in your report.
+
+> “Let's work out where to start. Can you tell the total is off but can't find the extra row? Or have you found the row and want to know why it shows up twice?”
+
+You can ask to see an example while you're still choosing a starting point. Once you settle on one, the tutor sets aside time to prepare. [See why the two tables the tutor had picked no longer fit](references/welcome.md).
+
+You can just ask to learn. The tutor can look at your materials, discuss a choice that matters and return to preparing the lesson once you answer. When it's ready, a simple “Let's go” is enough. You can also ask a focused question or request an immediate explanation.
+
+### Start with the part you can put into words
+
+“I'd like to watch you do it first” gives the tutor enough to plan a demonstration. You can decide what to study in depth after seeing a real task. You can also correct a guess. “I presented because nobody else volunteered” gives a tutor a different reason to choose an exercise than “I like presenting.”
+
+The same tutor gets to know you, opens the [preparation guide](references/prepare.md) when there is enough to start, and uses the [teaching guide](references/teach.md) when you are ready to begin. It might take several exchanges, or your materials might already explain what you need. The tutor picks the page based on the work at hand. The optional recovery hook still handles compaction. There is no new hook that counts messages.
+
+If you agreed to a quiet preparation turn, it may finish with no text. Your client can still show tools and status updates. Tell the tutor when you want to begin or if something changed. You can also ask a quick question or request a demonstration now. Trying an approach in this lesson does not set a preference for future courses.
 
 ## Will my next tutor remember me?
 
 Maybe it took six months for your tutor to learn why you ask for the original chart. You need to trace every number back to the paper. A software update should spare you that conversation. **You choose which records to keep and which tutors may use them.**
 
-**Coming from 5.0.0?** Keep your profile, private library and courses without starting over. Version 5.1.0 can compare six public builds offline, including two that predate version metadata. Keep your old folder, unpack the update separately, and give your assistant this request.
+**Coming from 5.0 or 5.1?** Keep your profile, private library and courses without starting over. Version 5.2.0 can compare seven public builds offline, including two that predate version metadata. Keep your old folder, unpack the update separately, and give your assistant this request.
 
 > Start with [INSTALL.md](INSTALL.md) in the new package. Run the read-only check on my old installation and edits. Explain what can stay and what needs a decision. Ask before accessing my learner space or changing permissions. Keep the originals and a verified way back.
 
@@ -75,6 +95,10 @@ The student unfolded the ninth square.
 
 We wrote this [classroom story](references/office.md) for AI tutors. Before you turned the paper over, you might already have decided what the student needed.
 
+**Two students can get the same answer for very different reasons.** In a study of one-to-one tutoring about the human circulatory system, Chi, Siler, and Jeong (2004) found that tutors could judge how closely students’ ideas matched the textbook, yet struggled to recognize how students put those ideas together in their own explanations. [Can Tutors Monitor Students’ Understanding Accurately?](https://doi.org/10.1207/s1532690xci2203_4)
+
+We want students to have a chance to correct the tutor, too. Folding back a square tests the shortcut. Turning the paper over tests the teacher’s hunch. The study examined human tutoring. Knowledge Guide needs to be evaluated separately.
+
 ## The teacher we have in mind
 
 **Someone who knows you as well as a longtime teacher and still brings the curiosity, judgment and care of someone meeting you for the first time.**
@@ -92,19 +116,43 @@ We teach through [whole lessons](references/rehearsal.md). A tutor can study whe
 
 > Find problems with an engineer’s rigor. Pass on insight with a teacher’s craft. Test the result with a researcher’s honesty.
 
+## Why one tutor does three jobs
+
+> “Where would you like the first lesson to start?”  
+> “Let's start there.”
+
+That answer may settle the topic. If the tutor had already prepared the lesson and asked “Ready to begin?”, the same words could be an invitation to teach. **The tutor needs to remember its own question.**
+
+The same tutor talks with you, prepares independently, then teaches. You can give your background, goal and time limit in one message, or ask to see an example before deciding. The tutor explains what you're deciding together. Once it knows enough to prepare a useful lesson, it takes over the work. You don't have to learn a set of commands.
+
+[Clark and Brennan (1991)](https://web.stanford.edu/~clark/1990s/Clark%2C%20H.H.%20_%20Brennan%2C%20S.E.%20_Grounding%20in%20communication_%201991.pdf#page=2) describe how people establish enough shared understanding for the task at hand. You and your tutor might agree on where to start today while your future research interests are still an open question. That's enough to prepare the first lesson.
+
+<details>
+<summary><b>Could splitting the work across turns make a tutor lose the thread?</b></summary>
+
+The studies below examined different tasks and systems. They shaped our design. For observations about Knowledge Guide itself, see [our classroom trials](#what-we-tested).
+
+**Whose work gets split up?** [Sun et al. (2024), Table 2](https://aclanthology.org/2024.findings-acl.449.pdf#page=5) compared drafting, critiquing and revising summaries across prompts with doing all three in one prompt. In human judgments of overall quality, the chained GPT-4 approach had 14 wins, 8 ties and 8 losses. [Laban et al. (2025)](https://arxiv.org/abs/2505.06120) studied six generation tasks where users supplied information over several turns. Models often answered early and stuck too closely to their first attempt. We let the tutor consult [preparation](references/prepare.md) and [teaching](references/teach.md) guidance separately while keeping your requirements together.
+
+**What changes because a plan exists?** In a study of the math tutor ScaffoldLM, [Li et al. (2026), Table 3](https://aclanthology.org/2026.acl-long.325.pdf#page=8) report a guidance quality score of 0.525 with the full system and 0.468 when they removed the plan. A model judged simulated dialogues for this metric. Our test is concrete. If you said “I'd like to try the next one myself,” can a new tutor tell from the notes where to stop?
+
+**Did following the plan actually help?** In a study with 17 secondary school students, [Puech et al. (2025)](https://aclanthology.org/2025.findings-acl.1348.pdf#page=8) steered a model toward a specific teaching strategy. Students' ratings of helpfulness didn't rise with adherence. So we also check whether you can correct the tutor, change direction, or get an answer you need right away.
+
+</details>
+
 ## Try a lesson
 
-Download the ZIP above and extract it where your assistant can read it. Or clone this version.
+[Download the 5.2.0 package](https://github.com/quintus-hw/knowledge-guide/releases/download/5.2.0/knowledge-guide-5.2.0.zip) · [SHA-256 checksum](https://github.com/quintus-hw/knowledge-guide/releases/download/5.2.0/SHA256SUMS)
 
-```bash
-git clone --branch 5.1.0 --depth 1 https://github.com/quintus-hw/knowledge-guide.git
-```
+Extract the ZIP into a new directory. Keep any existing installation intact.
 
 Keep [SKILL.md](SKILL.md), [references](references/) and [scripts](scripts/) together. Open the parent folder in your assistant, attach a page of your work and try this.
 
 > Read `knowledge-guide/SKILL.md` and teach me this page in English. I can't put my finger on what's missing. Look at the two lines I wrote in the margin and choose a place to start.
 
-For a course, the tutor usually takes a turn to prepare. Say **“Start”** when ready. If you're in a hurry, say **“Teach it in this reply.”** A focused question can get a direct answer. The teaching examples are in Chinese. You can ask for a lesson in your language. Profiles and hooks are optional.
+**A few words can be enough.** The tutor can use your material to describe situations you might recognize. Pick the closest, say “none of these” or leave it to the tutor. [Two learners with similar answers](references/welcome.md) can need very different lessons.
+
+If you agree to a quiet preparation turn, the client can show it has finished without displaying a written reply. Ask to begin whenever you like, or send another detail first. You can ask for a visible update or say **“Teach it in this reply.”** A focused question can get a direct answer. The teaching examples are in Chinese. You can ask for a lesson in your language. Profiles and hooks are optional.
 
 | If you want to… | Try saying… |
 | --- | --- |
@@ -182,6 +230,15 @@ That last sentence can prevent a rushed afternoon from defining every future les
 Sharing does not copy chat histories or upload your material to GitHub. Deliberately saved teaching examples are optional. Course progress stays with the course. These are local plaintext files and instructions for the tutor, with no OS access controls between clients. Material read by the tutor may enter your model provider's context.
 
 <details>
+<summary><b>What can a new tutor read when the lesson is ready?</b></summary>
+
+A tutor taking over an existing lesson can pick up the background, teaching preferences and active agreement summaries you approved. They can check the original terms of a relevant agreement and start teaching in the same reply. Follow-up questions can use what the tutor already knows. You can also ask to use only the material in this conversation.
+
+Run `python -I -B -S scripts/context.py` from the skill directory to preview the handoff. **Its output may contain personal information.** Keep it out of public reports. Use `profile.py status` to check settings alone. This read-only tool follows the current client's permissions. It creates no cache or hooks and has no per-message schedule. See the [handoff guide](references/welcome.md).
+
+</details>
+
+<details>
 <summary><b>Set up a local space and choose what to share</b></summary>
 
 Run these from the release root with Python 3.9+. First check, then preview. Only the last command saves the connection.
@@ -212,7 +269,7 @@ To include approved local settings, use `python -I -B -S scripts/onboard.py --ho
 | --- | --- |
 | 2.0.0 or early RC | Recognize published files by their digests. Keep ambiguous copies separate. |
 | 3.0.0 or 3.2.0 | Review three possible embedded personal documents. Verify any KGE1 library separately. |
-| 4.0.0 or 5.0.0 | Retain profiles and permissions. Leave existing projects in place. |
+| 4.0.0, 5.0.0 or 5.1.0 | Retain profiles and permissions. Leave existing projects in place. |
 | Edited, conflicting or unlisted build | Preserve local changes and use a trusted clean baseline for [review and rollback](references/upgrade.md). |
 
 Use `--peer` for another installation. Pass `--course` for a particular course when you return to it. There is no global course scan.
@@ -303,9 +360,11 @@ The optional library supports single commitments with `once` and `finish`. Runni
 
 You can work entirely in conversation. For continuity, authorize notes in a separate course folder. The tutor looks for an existing record first. A new plan can start at `planning/lesson.md`. Give a new session access to the same source materials and approved notes.
 
+Sometimes the most useful handoff is “I watched you solve the last one. Let me try the next.” Keep one current starting point per topic. If an old plan conflicts with what happened, the tutor should check your work and update the relevant passage in the approved notes. No background process rewrites your course files.
+
 An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 5.1.0 reuses the 4.0.0 and 5.0.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 5.2.0 reuses the 4.0.0, 5.0.0 and 5.1.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
@@ -350,6 +409,18 @@ python scripts/experience.py ../my-private-library list
 
 ## What we tested
 
+**“Let's start the first lesson there.”** One simulated learner who said this later told a classmate they had just picked a topic. They expected the tutor to prepare next. During 5.2 development, two pairs of simulated learners read opening messages. In each pair, one saw an extra sentence explaining that the two were still deciding where to start. All four saw the plan for what would follow. All four expected a quiet turn.
+
+In two separate SQL lessons with unscripted replies, one tutor demonstrated immediately and the other prepared first. Both produced correct queries. Their questions and the students' replies differed, so we cannot attribute the outcome to a single sentence. The trials give us a reason to listen closely to what the learner agreed to. They do not measure learning gains in people.
+
+### 5.2.0 chapter and handoff checks
+
+We used the same package in three isolated classrooms with simulated learners, covering 15 tutor replies. One learner named a chapter. Another wanted to trace training through two implementations. Both tutors planned how to compare the code later in the chapter before teaching began. One sent a progress message before loading the skill, so the preparation turn was visible even though teaching waited. Both tutors returned to the original example after a detour. They recorded the detour only on their return.
+
+A third tutor inherited notes that disagreed about the last lesson. It checked the learner's earlier explanation, corrected the starting point and left the exercise for the learner. These small trials check specific behaviors. Long-term learning outcomes and live classroom behavior across clients remain open questions.
+
+### Earlier handoff and recovery trials
+
 **Changing tutors.** The circuits example above comes from a handoff between two independent AI tutors in a simulated course. The new tutor had the course files. When the student briefly asked about a Python operator, the tutor answered directly without editing the plan.
 
 **Preparing again.** Two worksheets had identical full marks. One supplied a stationary point, the other supplied its classification. The tutor needed to give the student a chance to do whichever step had been supplied. Both tutors receiving a recovery cue chose the right exercise, but both started teaching during preparation. After we reconciled conflicting instructions and clarified the receipt, two fresh tutors waited for the next turn. Two tutors without a cue also chose appropriate exercises.
@@ -367,6 +438,6 @@ Using one development build of 5.0, we tried the original text, direct instructi
 
 </details>
 
-[Tests](https://github.com/quintus-hw/knowledge-guide/tree/5.1.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
+[5.1 baseline tests](https://github.com/quintus-hw/knowledge-guide/tree/5.1.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
 
 Releases use `major.minor.patch`. Before upgrading, back up the previous installation and your local learner space.

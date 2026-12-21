@@ -1174,6 +1174,12 @@ def main():
         elif cmd in ("resume", "evidence"):
             args.pop("action")
             result = (brief if cmd == "resume" else evidence)(**args)
+            if cmd == "resume":
+                # A course can be shared. Never open or embed a learner's material here.
+                result["learner_handoff"] = (
+                    "新接手本人的课，若还不了解已授权的约定，在技能目录用 "
+                    "python -I -B -S scripts/context.py。已经接过就沿用。"
+                )
         elif cmd == "overview":
             args.pop("action")
             result = overview(**args)

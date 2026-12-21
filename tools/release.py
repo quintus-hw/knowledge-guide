@@ -21,7 +21,7 @@ REVIEW = ROOT/"tools/compatibility-review.json"
 SURFACES = {
     "installation": ["scripts/adapters.py","scripts/upgrade.py","scripts/kg_compat.py",
                      "scripts/onboard.py","compatibility/manifest.json","compatibility/sources.json"],
-    "learner": ["scripts/experience.py","scripts/profile.py","scripts/kg_profile.py"],
+    "learner": ["scripts/experience.py","scripts/profile.py","scripts/kg_profile.py","scripts/context.py"],
     "courses": ["scripts/project.py","scripts/kg_notes.py","scripts/kg_map.py","scripts/lesson.py"],
     "recovery": ["scripts/kg_hosts.py","scripts/classroom.py","scripts/native.mjs","scripts/hermes_bridge.py"],
 }

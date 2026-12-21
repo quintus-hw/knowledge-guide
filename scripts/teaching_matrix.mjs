@@ -47,9 +47,21 @@ export async function runMatrix(host, jobs, options = {}) {
           const row = await host.observe(() => host.multi_agent_v1__read_thread({target:id}),
                                          id, rows.at(-1)?.turn);
           if (row?.session !== id || row.complete !== true || !valid(row.turn) ||
-              turns.has(row.turn) || !valid(row.reply)) throw Error("Missing or stale turn");
+              turns.has(row.turn)) throw Error("Missing or stale turn");
+          const proof = row.silentProof;
+          if (row.reply === "") {
+            if (options.allowSilent !== true || proof?.session !== id || proof.turn !== row.turn ||
+                proof.status !== "completed" || proof.finalSeen !== true ||
+                !Array.isArray(proof.lengths) || proof.lengths.length < 1 ||
+                !proof.lengths.every(x => x === 0)) throw Error("Unverified silent turn");
+          } else if (!valid(row.reply) || proof !== undefined) {
+            throw Error("Missing or conflicting public reply");
+          }
           turns.add(row.turn);
           const receipt = {room, number:j+1, session:id, turn:row.turn, reply:row.reply};
+          if (row.reply === "") receipt.silentProof = {
+            session:id, turn:row.turn, status:"completed", finalSeen:true, lengths:[...proof.lengths]
+          };
           await host.record(receipt);
           if (await host.check(room, j+1) !== true) throw Error("Review room changes");
           rows.push({turn:row.turn});

@@ -4,7 +4,7 @@
 
 ## 先选正确的升级方式
 
-先从新包的 [INSTALL.md](../INSTALL.md) 进入。用只读 `scripts/onboard.py` 对照现状。2.0 和早期 RC 按原件指纹识别，3.x 到 5.0 按来源与组件区分。具体差异和并存版本见[旧版接续](../compatibility/GUIDE.md)。
+先从新包的 [INSTALL.md](../INSTALL.md) 进入。用只读 `scripts/onboard.py` 对照现状。2.0 和早期 RC 按原件指纹识别，3.x 到 5.1 按来源与组件区分。具体差异和并存版本见[旧版接续](../compatibility/GUIDE.md)。
 
 | 手头的情况 | 建议 |
 | --- | --- |
