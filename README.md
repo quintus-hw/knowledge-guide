@@ -4,6 +4,10 @@
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
+**3.2.0 revised archive** · [Teaching style](references/teaching-style.md) · [Classroom exchanges](references/classroom-cases.md) · [Lesson review](references/teaching-review.md) (Chinese)
+
+Edited teaching examples preserve questions, mistakes and corrections without carrying over a learner profile or private permissions. Runtime scripts are unchanged. The tag and checksums changed. Keep local edits and verify the new ZIP with SHA256SUMS. When upgrading to 5.3.0, use the original commit for --base or omit that option. Review the three revised documents separately from your own edits.
+
 > “I can compute the hidden state of an LSTM. But if the output gate closes, how can the network remember anything?”
 
 A learner can get every number on the first line right and still have that question. Here is where a tutor can help.
