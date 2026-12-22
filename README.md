@@ -20,6 +20,22 @@ You can ask to see an example while you're still choosing a starting point. Once
 
 You can just ask to learn. The tutor can look at your materials, discuss a choice that matters and return to preparing the lesson once you answer. When it's ready, a simple “Let's go” is enough. You can also ask a focused question or request an immediate explanation.
 
+### Try the author's teaching style
+
+**[First Principles · Read the examples](https://github.com/quintus-hw/knowledge-guide/blob/main/profiles/first-principles.md)** · [Download Markdown](https://raw.githubusercontent.com/quintus-hw/knowledge-guide/main/profiles/first-principles.md)
+
+Why transpose a Jacobian? Start with one dial and two lamps. Once you see how the effects combine, the columns of the matrix start to make sense.
+
+This optional preset uses fresh examples. By default the tutor gets to know you through your own work. To try it, attach the downloaded file with this request.
+
+> Use Knowledge Guide with the attached style for this lesson only. Keep it out of long-term memory. Judge my starting point from our conversation.
+
+Pick just the parts you like, such as short blocks of pseudocode with explanations. For ongoing use, try this request.
+
+> Show me how you'd merge my selections into my local teaching methods. Explain conflicts, which clients would read them and how to undo the change. Wait for my confirmation before writing.
+
+The preset is separate from the 5.3.0 ZIP. For lasting use, merge selected passages into the authorized `methods` file (`guide.md`). Back up existing text and keep unrelated edits. To undo, remove just the additions. Your background and private library can stay as they are.
+
 ### Start with the part you can put into words
 
 “I'd like to watch you do it first” gives the tutor enough to plan a demonstration. You can decide what to study in depth after seeing a real task. You can also correct a guess. “I presented because nobody else volunteered” gives a tutor a different reason to choose an exercise than “I like presenting.”
