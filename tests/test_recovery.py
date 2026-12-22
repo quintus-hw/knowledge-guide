@@ -69,6 +69,10 @@ class Recovery(unittest.TestCase):
             state = json.loads(out.splitlines()[0])
         return state, out
 
+    def test_no_unconditional_completion_message(self):
+        self.assertNotIn("只简短告诉学生已备好", (ROOT / "scripts/classroom.py").read_text("utf8"))
+        self.assertIn("进度和终稿都留空", (ROOT / "references/classroom.md").read_text("utf8"))
+
     def test_contract(self):
         for host in ENVS:
             with self.subTest(host=host):
@@ -89,7 +93,10 @@ class Recovery(unittest.TestCase):
                 self.assertEqual(state["state"], "preparing")
                 self.assertIn((ROOT / "SKILL.md").read_text("utf8"), full)
                 self.assertIn("重备已开始", self.event())
-                self.assertEqual(self.teacher("finish", ticket)[0]["state"], "active")
+                reply, _ = self.teacher("finish", ticket)
+                self.assertEqual(reply["state"], "active")
+                self.assertIn("已约好静默且宿主允许时留空", reply["handoff"])
+                self.assertIn("下一轮", reply["handoff"])
                 self.assertEqual(self.teacher("begin", ticket)[0]["state"], "stale")
                 self.teacher("end")
                 self.assertFalse(self.event())

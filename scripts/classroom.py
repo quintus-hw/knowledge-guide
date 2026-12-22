@@ -264,7 +264,7 @@ def main():
                                 "note": "重新核对项目身份、变动或收课状态。不可从旧摘要继续。"}
     if action == "finish" and state["state"] == "active":
         state["handoff"] = ("已收到备课回执，课堂保持登记。压缩后默认本轮在此收束，"
-                            "只简短告诉学生已备好。下一轮直接接上原问题。")
+                            "按与学生的约定和备课篇收笔。已约好静默且宿主允许时留空，确需回执才简短说明。下一轮直接接上原问题。")
     print(json.dumps(state, ensure_ascii=False))
     if entry is not None:
         print(f"请读完整入口。若工具省略中间内容，用 page 1 至 page {len(pages(entry))} 分次补读。")

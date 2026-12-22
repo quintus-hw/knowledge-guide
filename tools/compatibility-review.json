@@ -1,19 +1,19 @@
 {
   "installation": {
-    "sha256": "b137fc25ac6adba997d5bd5e679714570167d6a6b63983b6afcce9502a34b765",
-    "decision": "Add prepare.md, teach.md and portrait.md to the managed references alongside the context.py CLI. Audited the adapters.py diff as a three-document allowlist extension only. Keep existing ownership, rollback, collision checks, all seven legacy paths, stored data and hook commands. Test new path collisions and a pending wake during upgrade."
+    "sha256": "c428364699967d6d0b0646c44258570ce525440ab270f00e752d2530ee2cf3d2",
+    "decision": "Only the release number and the pinned 5.2.0 entry and file inventory changed here. Compared all 58 hashes with the published package. The previous seven inventories and project, course, profile, library and hook formats match the previous release. Replay clean and customized upgrades, including rollback, from all eight baselines."
   },
   "learner": {
-    "sha256": "02d1690e2997681b8a5d8af3cdbf5162869dddac18dfee88f57ba13694ecd472",
-    "decision": "Keep local-1 and KGE1:0. The new teaching entry only reads linked areas returned by kg_profile.status. Honor client overrides, reject uncertain scope and incompatible records. Use list/show replay for active entries only. Read-only calls do not create storage, finish trials or grant access."
+    "sha256": "7abf2d02e12f18ee2fe5ce767a6767f9e83264bd91cc08de84628e0368eba18e",
+    "decision": "Reviewed context.py. Linked background and methods previews include bounded navigation hints. The reader streams each selected document locally to check its revision. Generated continuation arguments preserve the explicit host and bind the document or active library list. Changed source, revoked access and retired entries cannot be read through the old continuation. Manual unpinned pages still work. No new files, grants or durable index. Test same-length changes, cross-page edits, host exceptions, empty storage and retirement."
   },
   "courses": {
     "sha256": "353f7c6177c0b46e790eb5a0d6bc1aef9ff9918bfbe6372cab79c24d461cca28",
     "decision": "Project-1 and bookmark-1 remain unchanged. CLI resume adds a static learner_handoff hint to its output only. No personal lookup or persistence in course records. Plain Markdown still works."
   },
   "recovery": {
-    "sha256": "bed7ff93e44ba7ca83ba2bb8374efb0efe0e14f721299254477a10476ac2e5ba",
-    "decision": "Keep compact-1 and classroom-1. Preserve host commands, approvals and classroom phase across installation."
+    "sha256": "b40ed577c829c17995bf02b9d6ace512dae633fd8345dfda41af720d75712e0c",
+    "decision": "Reviewed the only script change, the wording of finish.handoff. Honor a prior agreement for silence when the client supports it. No change to compact-1 or classroom-1, hook delivery, registration, permissions, state transitions or reads. Check the reply after finish, repeated wakes, stale tickets and handoff of old courses."
   },
   "other_tools": {
     "sha256": "1515615d88be0462370b630583bce499b68143056e25d3d877ef888ee833b073",

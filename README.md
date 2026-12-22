@@ -2,7 +2,7 @@
 
 **An AI tutor for the moment you know you're lost but can't name what you're missing.**
 
-**English** · [简体中文](README.zh-CN.md) · **5.2.0** · [Published releases](https://github.com/quintus-hw/knowledge-guide/releases) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · **5.3.0** · [Published releases](https://github.com/quintus-hw/knowledge-guide/releases) · [MIT](LICENSE)
 
 Give a file-aware assistant a page of notes, a paper or a semester of coursework. Knowledge Guide helps it trace the gap in your understanding back to your own work, prepare a lesson around it and remember which step you wanted to try for yourself. Even if you come back weeks later.
 
@@ -28,11 +28,27 @@ The same tutor gets to know you, opens the [preparation guide](references/prepar
 
 If you agreed to a quiet preparation turn, it may finish with no text. Your client can still show tools and status updates. Tell the tutor when you want to begin or if something changed. You can also ask a quick question or request a demonstration now. Trying an approach in this lesson does not set a preference for future courses.
 
+### Room to outgrow a good lesson
+
+A tutor who always anticipates what you need can miss the moment you stop needing it. Last time, the tutor circled the denominator. This time, you spotted that the survey reached a different population. [See what the tutor did with the next chart](references/portrait.md#同一幅图第二次上墙).
+
+If you keep having to explain the same thing to new tutors, a tutor can suggest a specific detail worth carrying forward. You can keep a teaching approach while leaving the assignment in its original course. You can also leave the whole story there.
+
+## Which part do you want to try yourself?
+
+The teacher sets up two experiments. One student is relieved. Now she can work out what happens. Another feels the lesson is over. He wanted to learn how to choose two conditions that would tell competing explanations apart. [Later they face the same programming problem](references/portrait.md#两个人都说让我自己试试).
+
+**Find the relationship that makes the details fall into place.** When you know the pieces, the tutor can show you that connection early and follow through with the proof. When you want to discover it yourself, the tutor can lay out the evidence and leave the decision to you.
+
+An experience you choose to share can help another tutor understand your preferences. Course progress stays with the course. You decide what to carry forward, which tutors may refer to it and whether to ask again before using it. Withdrawing an agreement leaves independent copies you wrote elsewhere untouched. [See the conversation](references/coffee.md#下次留给你以后).
+
+Version 5.3 uses the same local storage. Long profile and method documents can show headings from later pages. Following the supplied page links checks for revisions. No new background service or setup is required.
+
 ## Will my next tutor remember me?
 
 Maybe it took six months for your tutor to learn why you ask for the original chart. You need to trace every number back to the paper. A software update should spare you that conversation. **You choose which records to keep and which tutors may use them.**
 
-**Coming from 5.0 or 5.1?** Keep your profile, private library and courses without starting over. Version 5.2.0 can compare seven public builds offline, including two that predate version metadata. Keep your old folder, unpack the update separately, and give your assistant this request.
+**Coming from 5.0, 5.1 or 5.2?** Keep your profile, private library and courses without starting over. Version 5.3.0 can compare eight public builds offline, including two that predate version metadata. Keep your old folder, unpack the update separately, and give your assistant this request.
 
 > Start with [INSTALL.md](INSTALL.md) in the new package. Run the read-only check on my old installation and edits. Explain what can stay and what needs a decision. Ask before accessing my learner space or changing permissions. Keep the originals and a verified way back.
 
@@ -142,7 +158,7 @@ The studies below examined different tasks and systems. They shaped our design. 
 
 ## Try a lesson
 
-[Download the 5.2.0 package](https://github.com/quintus-hw/knowledge-guide/releases/download/5.2.0/knowledge-guide-5.2.0.zip) · [SHA-256 checksum](https://github.com/quintus-hw/knowledge-guide/releases/download/5.2.0/SHA256SUMS)
+[Download the ZIP](https://github.com/quintus-hw/knowledge-guide/releases/download/5.3.0/knowledge-guide-5.3.0.zip) · [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/5.3.0/SHA256SUMS)
 
 Extract the ZIP into a new directory. Keep any existing installation intact.
 
@@ -269,7 +285,7 @@ To include approved local settings, use `python -I -B -S scripts/onboard.py --ho
 | --- | --- |
 | 2.0.0 or early RC | Recognize published files by their digests. Keep ambiguous copies separate. |
 | 3.0.0 or 3.2.0 | Review three possible embedded personal documents. Verify any KGE1 library separately. |
-| 4.0.0, 5.0.0 or 5.1.0 | Retain profiles and permissions. Leave existing projects in place. |
+| 4.0.0, 5.0.0, 5.1.0 or 5.2.0 | Retain profiles and permissions. Leave existing projects in place. |
 | Edited, conflicting or unlisted build | Preserve local changes and use a trusted clean baseline for [review and rollback](references/upgrade.md). |
 
 Use `--peer` for another installation. Pass `--course` for a particular course when you return to it. There is no global course scan.
@@ -364,7 +380,7 @@ Sometimes the most useful handoff is “I watched you solve the last one. Let me
 
 An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 5.2.0 reuses the 4.0.0, 5.0.0 and 5.1.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 5.3.0 reuses the 4.0.0, 5.0.0, 5.1.0 and 5.2.0 profile and library. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
@@ -409,6 +425,14 @@ python scripts/experience.py ../my-private-library list
 
 ## What we tested
 
+### 5.3.0 · What should follow you into another course?
+
+A learner wanted the correct final value up front so they could trace a program independently. With permission, only that approach traveled to a recurrent networks lesson. The new tutor demonstrated on a separate input and left the actual exercise open. When the learner ran short of time, the tutor showed the full solution and recorded that independent performance was still unknown.
+
+Six independent tutors took 19 turns with simulated learners. Both initial tutors starting a new course jumped into teaching. After an entry guide revision, two fresh tutors revisited two scenarios. One prepared quietly in a separate turn. The other considered offering cross-course reuse but left that idea in the lesson notes. Proactive offers remain inconsistent. These small trials illustrate behavior and cannot establish learning gains.
+
+### 5.2 · After choosing a starting point
+
 **“Let's start the first lesson there.”** One simulated learner who said this later told a classmate they had just picked a topic. They expected the tutor to prepare next. During 5.2 development, two pairs of simulated learners read opening messages. In each pair, one saw an extra sentence explaining that the two were still deciding where to start. All four saw the plan for what would follow. All four expected a quiet turn.
 
 In two separate SQL lessons with unscripted replies, one tutor demonstrated immediately and the other prepared first. Both produced correct queries. Their questions and the students' replies differed, so we cannot attribute the outcome to a single sentence. The trials give us a reason to listen closely to what the learner agreed to. They do not measure learning gains in people.
@@ -438,6 +462,6 @@ Using one development build of 5.0, we tried the original text, direct instructi
 
 </details>
 
-[5.1 baseline tests](https://github.com/quintus-hw/knowledge-guide/tree/5.1.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
+[5.2 baseline tests](https://github.com/quintus-hw/knowledge-guide/tree/5.2.0/tests) · [Evaluation notes](references/inquiry.md) · [Releases](https://github.com/quintus-hw/knowledge-guide/releases)
 
 Releases use `major.minor.patch`. Before upgrading, back up the previous installation and your local learner space.

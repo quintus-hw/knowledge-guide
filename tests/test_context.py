@@ -305,6 +305,78 @@ class Handoff(unittest.TestCase):
         self.assertIn("lesson.md", str(brief["project"]))
         self.assertNotIn("PRIVATE LESSON TEXT", str(brief))
 
+    def test_later_headings_preserve_a_correction_without_sending_its_body(self):
+        self.seed()
+        note = self.space / "profile/learner-profile.md"
+        content = "## 导读\n" + "正文\n" * 502 + "## 练习时的更正\nONLY-IN-THE-BODY\n"
+        note.write_bytes(content.replace("\n", "\r\n").encode("utf-8-sig"))
+        part = self.read("--host", "codex")["background"]
+        self.assertNotIn("ONLY-IN-THE-BODY", str(part))
+        self.assertEqual(part["later_headings"], [{"title": "练习时的更正", "page": 2}])
+        next_page = self.read(*part["continue_with"])["background"]
+        self.assertEqual(part["text"] + next_page["text"], content)
+        self.assertIn("--at", part["continue_with"])
+        self.assertNotIn("background", self.read("--section", "methods"))
+
+    def test_redirect_after_same_size_rewrite_or_lost_permission(self):
+        self.seed()
+        f = self.space / "profile/learner-profile.md"
+        f.write_text("A" * 1500 + "old ending", encoding="utf8")
+        stamp = f.stat()
+        args = self.read("--host", "codex")["background"]["continue_with"]
+        f.write_text("A" * 1500 + "new ending", encoding="utf8")
+        os.utime(f, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        stale = self.read(*args)
+        self.assertEqual(stale["state"], "review")
+        self.assertNotIn("ending", str(stale))
+        self.assertNotIn("background", stale)
+        # The old explicit, unpinned syntax remains available to legacy callers.
+        self.assertIn("new ending", str(self.read("--section", "background", "--page", "2")))
+        profile.init("codex", "session", [], apply=True)
+        self.assertEqual(self.read(*args)["state"], "session")
+
+    def test_library_pages_do_not_shift_after_a_retirement(self):
+        self.seed()
+        for i in range(10):
+            self.xp("keep", "a%02d" % i, "--rev", "0", "--title", "choice",
+                    "--when", "practice", "--detail", "private", "--source", "lab", "--quote", "ok")
+        args = self.read()["library"]["continue_with"]
+        self.assertIn("演讲结尾", str(self.read(*args)))
+        self.xp("retire", "a04", "--rev", "1", "--source", "test", "--quote", "stop")
+        stale = self.read(*args)
+        self.assertEqual(stale.get("reason"), "changed")
+        self.assertNotIn("library", stale)
+        self.assertIn("演讲结尾", str(self.read()))
+
+    def test_navigation_is_bounded_and_keeps_its_scope(self):
+        self.seed()
+        f = self.space / "profile/learner-profile.md"
+        f.write_text("x" * 1500 + "\n" + "".join("## Segment %d\n" % i for i in range(120)), "utf8")
+        v = self.read()["background"]
+        self.assertTrue(v["headings_partial"])
+        self.assertLessEqual(len(v["later_headings"]), 8)
+        self.assertEqual(v["later_headings"][-1]["title"], "Segment 119")
+        profile.init("claude", "local", ["methods"], apply=True)
+        self.assertNotIn("Segment", str(self.read("--host", "claude")))
+        self.assertFalse(self.read("--host", "claude", *v["continue_with"])["background"]["available"])
+
+    def test_heading_inside_code_is_not_a_landmark_and_chunk_edges_are_lossless(self):
+        import context
+        self.seed()
+        f = self.space / "profile/learner-profile.md"
+        original = ("a" * 1500 + "\n~~~text\n## Hidden example\n~~~\n"
+                    "## First correction\n" + "b" * 32031 + "\n## Very late\nEND")
+        f.write_bytes(original.encode())
+        item = context.document({"background": str(f.parent)}, "background", 1)
+        self.assertEqual(item["later_headings"], [{"title": "First correction", "page": 2}])
+        self.assertTrue(item["headings_partial"])
+        blocks = [item["text"]]
+        while item["more"]:
+            item = context.document({"background": str(f.parent)}, "background",
+                                    item["page"] + 1, item["continue_with"][-1])
+            blocks.append(item["text"])
+        self.assertEqual("".join(blocks), original)
+
 
 if __name__ == "__main__":
     unittest.main()

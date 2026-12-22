@@ -1,8 +1,11 @@
 """Read a learner's permitted material at handoff. No persistent state or hooks."""
 
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
 from types import SimpleNamespace
@@ -40,7 +43,38 @@ def authorized(host):
     return info
 
 
-def document(paths, part, page):
+class Changed(Exception):
+    """A follow-up request no longer refers to the same reading."""
+
+
+def check_revision(revision, expected):
+    if expected is not None and expected != revision:
+        raise Changed
+
+
+def heading_hints(start, partial):
+    # Offer a few landmarks for later pages. Never infer preferences from a heading.
+    rows = []
+    pos, fence = 0, ""
+    for line in start.splitlines(keepends=True):
+        if partial and not line.endswith("\n"):
+            break
+        stripped = line.lstrip()
+        if fence:
+            if stripped.startswith(fence) and not stripped.strip().strip(fence[0]):
+                fence = ""
+        elif mark := re.match(r"^(`{3,}|~{3,})", stripped):
+            fence = mark.group(1)
+        elif pos >= CHARS and line.startswith(("# ", "## ", "### ")):
+            title = line.lstrip("#").strip()[:72]
+            if title:
+                rows.append(dict(title=title, page=pos // CHARS + 1))
+        pos += len(line)
+    return dict(later_headings=rows if len(rows) <= 8 else rows[:4] + rows[-4:],
+                headings_partial=partial or len(rows) > 8)
+
+
+def document(paths, part, page, expected=None):
     if part not in paths:
         return {"available": False}
     path = Path(paths[part])
@@ -48,17 +82,35 @@ def document(paths, part, page):
     f = profile.safe(profile.local(parent), DOCS[part])
     if not f.exists():
         return {"available": False}
+    # Hash a single authorized source as we read. No persistent portrait index.
+    digest = hashlib.sha256(part.encode("ascii"))
+    prefix, text, more = "", "", False
+    offset = (page - 1) * CHARS
     with f.open("r", encoding="utf-8-sig") as stream:
-        for _ in range(page - 1):
-            if len(stream.read(CHARS)) != CHARS:
-                raise ValueError("Invalid page")
-        text = stream.read(CHARS)
-        more = bool(stream.read(1))
+        before = os.fstat(stream.fileno())
+        pos = 0
+        while chunk := stream.read(32768):
+            digest.update(chunk.encode("utf-8"))
+            if not pos and page == 1 and part in ("methods", "background"):
+                prefix = chunk
+            if pos <= offset + CHARS and pos + len(chunk) > offset:
+                text += chunk[max(offset - pos, 0):offset + CHARS - pos]
+            pos += len(chunk)
+        more = pos > offset + CHARS
+        after = f.stat()
+        if (not os.path.samestat(before, after) or before.st_size != after.st_size
+                or before.st_mtime_ns != after.st_mtime_ns):
+            raise Changed
+    revision = digest.hexdigest()
+    check_revision(revision, expected)
     if page > 1 and not text:
         raise ValueError("Invalid page")
     result = dict(available=True, text=text, page=page, more=more)
     if more:
-        result["continue_with"] = ["--section", part, "--page", str(page + 1)]
+        result["continue_with"] = ["--section", part, "--page", str(page + 1),
+                                   "--at", revision]
+        if prefix:
+            result.update(heading_hints(prefix, pos > len(prefix)))
     return result
 
 
@@ -82,7 +134,7 @@ def examples_index(paths):
     )
 
 
-def library(directory, page, entry=None):
+def library(directory, page, entry=None, expected=None):
     # Read through the existing event replay rules. Never consume a promise.
     def query(action):
         return experience.run(
@@ -97,6 +149,8 @@ def library(directory, page, entry=None):
         if not record.get("active"):
             return {"available": False}
         return {"available": True, "record": record}
+    revision = hashlib.sha256(json.dumps(items, sort_keys=True).encode("utf8")).hexdigest()
+    check_revision(revision, expected)
     offset = (page - 1) * ITEMS
     if offset >= len(items) and page > 1:
         raise ValueError("Invalid page")
@@ -111,7 +165,8 @@ def library(directory, page, entry=None):
         items=rows, total=len(items), page=page, more=offset + ITEMS < len(items)
     )
     if result["more"]:
-        result["continue_with"] = ["--section", "library", "--page", str(page + 1)]
+        result["continue_with"] = ["--section", "library", "--page", str(page + 1),
+                                   "--at", revision]
     if items:
         result["next"] = (
             "有相关条目，再用 context.py --entry KEY 看做法、授权原话和适用范围。简目本身不授予使用许可。"
@@ -119,8 +174,8 @@ def library(directory, page, entry=None):
     return result
 
 
-def receive(host=None, section=None, entry=None, page=1):
-    if page < 1 or (page != 1 and not section) or (entry is not None and section):
+def receive(host=None, section=None, entry=None, page=1, expected=None):
+    if page < 1 or ((page != 1 or expected is not None) and not section) or (entry is not None and section):
         raise ValueError("Invalid selection")
     info = authorized(host)
     if info["state"] != "linked":
@@ -142,9 +197,9 @@ def receive(host=None, section=None, entry=None, page=1):
         if section not in paths:
             result[section] = {"available": False}
         elif section == "library":
-            result["library"] = library(paths["library"], page)
+            result["library"] = library(paths["library"], page, expected=expected)
         else:
-            result[section] = document(paths, section, page)
+            result[section] = document(paths, section, page, expected)
     else:
         for part in ("maintenance", "methods", "background"):
             if part in paths:
@@ -153,6 +208,10 @@ def receive(host=None, section=None, entry=None, page=1):
             result["library"] = library(paths["library"], 1)
         if "examples" in paths:
             result["examples"] = examples_index(paths)
+    if host:
+        for item in result.values():
+            if isinstance(item, dict) and "continue_with" in item:
+                item["continue_with"][:0] = ["--host", host]
     return result
 
 
@@ -179,11 +238,15 @@ def main():
         help="Only locate entries in an explicitly selected course.",
     )
     ap.add_argument("--page", type=int, default=1)
+    ap.add_argument("--at", help="Use the revision from continue_with for a consistent read.")
     opts = ap.parse_args()
-    if opts.page < 1 or (opts.page != 1 and not opts.section):
-        ap.error("--page needs a valid section and positive page")
+    if opts.page < 1 or ((opts.page != 1 or opts.at is not None) and not opts.section):
+        ap.error("--page and --at need a valid section and positive page")
     try:
-        answer = receive(opts.host, opts.section, opts.entry, opts.page)
+        answer = receive(opts.host, opts.section, opts.entry, opts.page, opts.at)
+    except Changed:
+        answer = dict(state="review", reason="changed",
+                      next="翻页期间资料已更新。放下旧片段，从这份资料的第一页重新读。")
     except (
         OSError,
         ValueError,
