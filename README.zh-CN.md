@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-[English](README.md) · **简体中文**　|　3.2.2 · [MIT 许可证](LICENSE)
+[English](README.md) · **简体中文**　|　3.3.0 · [MIT 许可证](LICENSE)
 
 Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技能。你可以交给它一篇论文、一套课件，或一道已经会算却仍然想不通的题。老师会根据你最后想独立做到的事备课，找到那一步真正需要展开的地方。
 
 [教学偏好与讲法](references/teaching-style.md) · [教学往返案例](references/classroom-cases.md) · [课后维护经验](references/teaching-review.md)
 
-**3.2.2 的教学 Taste** · [教学辨析](references/taste.md)讨论学生已看见答案后，还有哪个判断值得亲自做。仓库默认分支继续维护 5.x。
+**3.3.0 更新** · [选择课程](references/course.md) · [决定讲到哪一步](references/teaching-style.md) · [核对长材料](references/reading.md)。本版在 [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3) 维护，默认分支仍为 5.x。
 
 > “LSTM 的隐状态我会算。可输出门都快关上了，网络怎么还能记得前面的东西？”
 
@@ -40,7 +40,7 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 ## 开始使用
 
-下载 [knowledge-guide-3.2.2.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.2.2/knowledge-guide-3.2.2.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.2.2/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
+下载 [knowledge-guide-3.3.0.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/knowledge-guide-3.3.0.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
 
 让助手打开解压后 knowledge-guide 文件夹的上一级目录，附上材料或给出路径，可以用下面这段话开课。
 
@@ -59,11 +59,11 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 ## 老师如何准备一堂课
 
 1. **同时看原件和学生的起点。** 回到材料核对知识成立的条件。学生熟悉的方法能借到哪一步，哪里第一次需要新知识，都影响讲解顺序。
-2. **从已有作品里借讲法。** 技能附有 26 份示范和参考资料。旁批解释为什么选这张图、这个例子或这个停顿，也说明什么时候可以把这段课撤掉。
+2. **从已有作品里借讲法。** 技能附有 27 份示范和参考资料。旁批解释为什么选这张图、这个例子或这个停顿，也说明什么时候可以把这段课撤掉。
 3. **让学生手里的例子走到结果。** 沿一个输入、测量值或判断追到它下一次被使用。复杂讲解写好后，老师只凭学生读到的内容再试做一次，把中间缺的步骤补回来。
 4. **根据新证据改课。** 临时插问可以接回原例。目标改变时可以重新备课。备稿写完、实际讲过、学生独立做对，分别记录。
 
-### 从这 26 份参考资料开始
+### 从这 27 份参考资料开始
 
 | 学生遇到的困难 | 可以参考的作品 |
 | --- | --- |
@@ -77,15 +77,25 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 | 验证讲解与复盘中的判断 | [教学实验与工程排查](references/inquiry.md) · [本地模拟工具](scripts/teaching_lab.py) · [可选调度模块](scripts/teaching_matrix.mjs) |
 | 半途需要重新备课 | [重备与换讲法](references/recovery.md) · [Codex 接续](references/classroom.md) |
 
-## 沿用的 3.2.1 教学改进
+## 3.3.0 更新日志
 
-学生可能看懂了每个等号，合上书却想不到下一步。这次改动让老师停在需要作选择的地方，讲清刚得到的结果还留下什么问题，以及哪条线索让下一步值得尝试。
+**从一个学习目标找到合适的课。** 学生只给了主题，教师也可以主动核对一段讲解、试做一道练习，再推荐起点。已经选好教材，就照约定的范围，补足它默认的先修。学生也可以合上书听完整的一课。
+
+**把时间留给学生还接不上的一步。** 整门课覆盖什么、一个操作讲多细、推理过程展开多远，可以分别决定。一个人会给损失函数求导，仍可能不知道一次采样从哪里开始、在哪里结束。[练习示范](references/practice.md)展示提示怎样悄悄替学生做了选择。[论文带读](references/paper.md)沿研究问题找回设计取舍，检查简化示例有没有改变原来的判定条件。
+
+**长材料可以按缺口补读。** 在技能根目录运行 `python -I -B -S scripts/reader.py read entry`，逐页单独跟随 NEXT。需要核对时见[正文与回执](references/reading.md)。只在获得许可后检查本次会话。文字在工具回执里出现过，不能证明教师已经理解。下载不会自动安装任何 Hook。
+
+本地 Codex Desktop 内置服务、Codex CLI 与 Claude Code 使用模拟模型端点做过回环测试。OpenCode、WorkBuddy、Google Antigravity、DeepSeek Harness、Gemini CLI、Cursor 已用事件样例检查，尚未确认实机兼容性。
+
+## 沿用的 3.2.x 教学改进
+
+学生可能看懂了每个等号，合上书却想不到下一步。老师可以停在需要作选择的地方，讲清刚得到的结果还留下什么问题，以及哪条线索让下一步值得尝试。
 
 - **备课时**，同时看专业结论与依据、自然语言里的含义和能让人看出差别的实例。课堂上按需要取舍。
 - **讲解时**，用递进节点式推理展示思路怎样产生。[两种推导](references/formula.md)对照采样权重的来路，[教师旁批](references/teaching-style.md)把同样的判断用于分析实验结果和解读公告。
 - **案例 N** 收录在[教学往返案例](references/classroom-cases.md)中。它用学习 GRPO 前试拟的错误损失说明教学断点，分开标注了脱敏反馈与尚待试教的改写。
 
-六个脚本与存储格式沿用 3.2.0。
+原有六个脚本与课堂、私人库的存储格式保持不变。新增两个 Python 文件提供可选的分页与回执核验。
 
 ## 沿用的 3.2.0 功能
 
@@ -130,15 +140,15 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 对话本身就能上课。如需跨会话继续，可授权助手在单独的课程目录里维护教案。优先沿用已有记录，必要时可从 `planning/lesson.md` 开始。新会话需要能读到原件和获准的记录。
 
-第三个工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
+私人库工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
 
-3.2.2 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
+3.3.0 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
 
 实验工具只用于模拟材料。可选的 JavaScript 调度模块需要兼容宿主与明确许可。两者都不会在后台运行。
 
 ### 可选工具
 
-Python 3.9 及以上，仅用标准库。前两个脚本只读。以下示例均不写入，路径替换为你自己的本地目录。写入示例和权限边界见[私人库用法](references/library.md)。
+Python 3.9 及以上，仅用标准库。下列 prepare 和 lesson 命令只读。以下示例均不写入，路径替换为你自己的本地目录。写入示例和权限边界见[私人库用法](references/library.md)。
 
 ```bash
 python scripts/prepare.py --list

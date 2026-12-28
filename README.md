@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　3.2.2 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　3.3.0 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
 [Teaching style](references/teaching-style.md) · [Classroom exchanges](references/classroom-cases.md) · [Lesson review](references/teaching-review.md) (Chinese)
 
-**Teaching Taste in 3.2.2** · The [worked teaching notes](references/taste.md) show how to find a judgment the learner can still make, even if the outcome is already known. The default branch tracks 5.x.
+**New in 3.3.0** · [Choosing a course](references/course.md), [deciding how much to explain](references/teaching-style.md) and [checking long readings](references/reading.md). The default branch tracks 5.x. This release lives on [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3).
 
 > “I can compute the hidden state of an LSTM. But if the output gate closes, how can the network remember anything?”
 
@@ -40,7 +40,7 @@ A learner who wants practice can stop at the multiplication. Someone reading on 
 
 ## Try it
 
-Download [knowledge-guide-3.2.2.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.2.2/knowledge-guide-3.2.2.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.2.2/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
+Download [knowledge-guide-3.3.0.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/knowledge-guide-3.3.0.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
 
 Open the parent directory in a file-aware assistant. Attach your material or give its path, then try this prompt.
 
@@ -59,7 +59,7 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 ## How a lesson takes shape
 
 1. **Start from the material and the learner.** Check what the source actually establishes. Work out which parts of a familiar method still apply and where the learner needs a new idea.
-2. **Borrow a teaching move.** The skill includes 26 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
+2. **Borrow a teaching move.** The skill includes 27 examples and guides. Their annotations explain why a particular example, diagram, or pause helped and when the tutor can skip it.
 3. **Keep the example alive.** Carry one input, measurement, or decision through the important steps. For a long explanation, reread the draft using only the information the learner has seen. Try to finish the task from there.
 4. **Adapt when the learner speaks.** A short detour can return to the same example. A change in the goal can change the plan. A prepared explanation, a delivered lesson and independent performance are tracked separately.
 
@@ -77,15 +77,25 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 | Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
 | Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional Codex recovery](references/classroom.md) |
 
-## Teaching guidance inherited from 3.2.1
+## What changed in 3.3.0
 
-A learner may understand every equation on the page and still wonder how anyone thought of the next step. The tutor now pauses at that choice, shows what the last result leaves unresolved and explains why a particular move is worth trying.
+**Choosing material.** A learner can start with just a topic. The tutor can recommend a route after checking a real explanation and working through a relevant exercise. If you already have a course, the tutor works within its scope and fills in missing prerequisites. You can also ask for a self-contained lesson.
+
+**Choosing the next step.** The tutor distinguishes course coverage, the detail needed for a particular operation, and how much reasoning to show. A learner may know how to differentiate a loss and still need to see exactly what counts as one sample. The [practice examples](references/practice.md) show how a hint can quietly give away the choice. The [paper guide](references/paper.md) follows a design decision back to its evidence and checks whether a simpler example still satisfies the original conditions.
+
+**Reading long files.** The optional [reader](references/reading.md) issues numbered pages and supports targeted rereads. From the skill directory, run `python -I -B -S scripts/reader.py read entry` and follow each NEXT command separately. A matching receipt establishes which text appeared in a particular tool result. It cannot establish comprehension. Only use current-session checks with permission. No host hooks are installed automatically.
+
+The reader was exercised with local Codex Desktop and CLI backends and Claude Code using a simulated endpoint. OpenCode, WorkBuddy, Google Antigravity, DeepSeek Harness, Gemini CLI and Cursor adapters were checked with event fixtures. Live compatibility on those hosts remains unverified.
+
+## Teaching guidance from 3.2.x
+
+A learner may understand every equation on the page and still wonder how anyone thought of the next step. The tutor can pause at that choice, shows what the last result leaves unresolved and explains why a particular move is worth trying.
 
 - **Preparing a lesson.** Keep the precise claim and its evidence, its meaning in everyday language and a revealing example in view. Choose how much to show for the question at hand.
 - **Explaining a decision.** [Two derivations](references/formula.md) compare different ways to expose a sampling weight. [Teaching notes](references/teaching-style.md) apply the same approach to evaluating experimental results and interpreting an announcement.
 - **Case N.** The [edited classroom exchange](references/classroom-cases.md) separates the learner’s feedback from a proposed rewrite. The example examines a deliberately flawed loss while preparing for GRPO.
 
-The six scripts and storage formats are unchanged from 3.2.0.
+The six existing scripts and classroom and library data formats carry over. Two new Python files implement optional reading and receipt checks.
 
 ## Features carried over from 3.2.0
 
@@ -130,15 +140,15 @@ The optional library supports single commitments with `once` and `finish`. Runni
 
 You can work entirely in conversation. For continuity, authorize notes in a separate course folder. The tutor looks for an existing record first. A new plan can start at `planning/lesson.md`. Give a new session access to the same source materials and approved notes.
 
-An optional third tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
+An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 3.2.2 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 3.3.0 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
 ### Optional tools
 
-Use Python 3.9+ with the standard library. The first two tools are read-only. All the examples below are read-only. Substitute your own local paths. See the [private library guide](references/library.md) for write operations and permissions.
+Use Python 3.9+ with the standard library. The prepare and lesson commands below are read-only. All the examples below are read-only. Substitute your own local paths. See the [private library guide](references/library.md) for write operations and permissions.
 
 ```bash
 python scripts/prepare.py --list
