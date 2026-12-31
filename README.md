@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　3.3.0 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　3.3.1 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
 [Teaching style](references/teaching-style.md) · [Classroom exchanges](references/classroom-cases.md) · [Lesson review](references/teaching-review.md) (Chinese)
 
-**New in 3.3.0** · [Choosing a course](references/course.md), [deciding how much to explain](references/teaching-style.md) and [checking long readings](references/reading.md). The default branch tracks 5.x. This release lives on [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3).
+**New in 3.3.1** · [Resume preparation in the same thread after manual compaction](references/classroom.md). This release lives on [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3). The default branch tracks 5.x.
 
 > “I can compute the hidden state of an LSTM. But if the output gate closes, how can the network remember anything?”
 
@@ -40,7 +40,7 @@ A learner who wants practice can stop at the multiplication. Someone reading on 
 
 ## Try it
 
-Download [knowledge-guide-3.3.0.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/knowledge-guide-3.3.0.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
+Download [knowledge-guide-3.3.1.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/knowledge-guide-3.3.1.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
 
 Open the parent directory in a file-aware assistant. Attach your material or give its path, then try this prompt.
 
@@ -77,6 +77,10 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 | Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
 | Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional Codex recovery](references/classroom.md) |
 
+## What changed in 3.3.1
+
+With the optional local hooks enabled, manual compaction queues a preparation request in the original thread. Automatic compaction continues without an extra queue entry. If a completion receipt is missing, the stop check can request one retry. Existing course registrations carry over.
+
 ## What changed in 3.3.0
 
 **Choosing material.** A learner can start with just a topic. The tutor can recommend a route after checking a real explanation and working through a relevant exercise. If you already have a course, the tutor works within its scope and fills in missing prerequisites. You can also ask for a self-contained lesson.
@@ -105,28 +109,13 @@ This release also includes the 3.1 teaching and verification tools. They help di
 
 ### Optional recovery after Codex compaction
 
-The teaching guidance works by itself. Automatic wake-up is opt-in and currently targets **local Codex**. Downloading this repository installs no hooks.
+Local Codex recovery is optional. Extracting the package installs no hooks. With SessionStart alone, manual compaction still waits for the next request.
 
-1. Install the folder as `skills/knowledge-guide` under your Codex home, normally `~/.codex`. Use Python 3.9+ with SQLite support.
-2. Review [the helper](scripts/classroom.py). Merge the entry below into the `hooks.SessionStart` array in the Codex home’s `hooks.json`. Preserve existing entries. Replace both absolute paths with trusted local paths. On Windows see [the PowerShell example](references/classroom.md).
-3. Review and trust this one entry in Codex using `/hooks` or Settings → Hooks. In a continuing course, tell the tutor to use the installed skill and enable classroom recovery. The tutor runs `python -I -B -S scripts/classroom.py start` in the installed folder. Check with `status` and leave the course with `end` in that same conversation.
+1. Install the skill under `skills/knowledge-guide` in your Codex home. Use Python 3.9+ with SQLite and a local Codex CLI that shares the host account and queue.
+2. Review [classroom.py](scripts/classroom.py) and [compact_wake.py](scripts/compact_wake.py). Merge the [three hook entries](references/classroom.md) into hooks.json, preserving other entries. Review and trust each in Codex settings.
+3. Run `python -I -B -S scripts/classroom.py start` in the installed skill directory from the course thread. Check with status and opt out with end.
 
-```json
-{
-  "matcher": "^compact$",
-  "hooks": [
-    {
-      "type": "command",
-      "command": "'/absolute/path/to/python3' -I -B -S '/absolute/path/to/knowledge-guide/scripts/classroom.py' hook",
-      "timeout": 5
-    }
-  ]
-}
-```
-
-After manual or automatic compaction in a registered main thread, the hook returns a short instruction to the tutor. The tutor reloads the skill, reassesses the learner’s evidence and the course material, and prepares the next step. Overlapping requests share one recovery ticket. There is no token threshold or scheduled job.
-
-The helper stores a hashed thread identifier, phase and temporary ticket in `knowledge-guide/classrooms-v1.sqlite3` under the Codex home. It does not read the transcript, course notes or private library. It makes no model calls. The tutor’s subsequent preparation uses normal model resources. See [Codex hooks](https://developers.openai.com/codex/hooks) for the event and trust model.
+Manual recovery adds a visible message to the same thread. Preparation consumes ordinary model usage. The queue uses an experimental local App Server interface. If submission fails, a warning asks the tutor to recover at the next request. See [Codex hooks](https://developers.openai.com/codex/hooks) for event and trust details.
 
 ### Following up on a one-time agreement
 
@@ -142,7 +131,7 @@ You can work entirely in conversation. For continuity, authorize notes in a sepa
 
 An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 3.3.0 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 3.3.1 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 

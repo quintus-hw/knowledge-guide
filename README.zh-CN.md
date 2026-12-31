@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-[English](README.md) · **简体中文**　|　3.3.0 · [MIT 许可证](LICENSE)
+[English](README.md) · **简体中文**　|　3.3.1 · [MIT 许可证](LICENSE)
 
 Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技能。你可以交给它一篇论文、一套课件，或一道已经会算却仍然想不通的题。老师会根据你最后想独立做到的事备课，找到那一步真正需要展开的地方。
 
 [教学偏好与讲法](references/teaching-style.md) · [教学往返案例](references/classroom-cases.md) · [课后维护经验](references/teaching-review.md)
 
-**3.3.0 更新** · [选择课程](references/course.md) · [决定讲到哪一步](references/teaching-style.md) · [核对长材料](references/reading.md)。本版在 [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3) 维护，默认分支仍为 5.x。
+**3.3.1 更新** · [手动压缩后在原会话重备](references/classroom.md)。本版在 [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3) 维护，默认分支仍为 5.x。
 
 > “LSTM 的隐状态我会算。可输出门都快关上了，网络怎么还能记得前面的东西？”
 
@@ -40,7 +40,7 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 ## 开始使用
 
-下载 [knowledge-guide-3.3.0.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/knowledge-guide-3.3.0.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.0/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
+下载 [knowledge-guide-3.3.1.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/knowledge-guide-3.3.1.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
 
 让助手打开解压后 knowledge-guide 文件夹的上一级目录，附上材料或给出路径，可以用下面这段话开课。
 
@@ -77,6 +77,10 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 | 验证讲解与复盘中的判断 | [教学实验与工程排查](references/inquiry.md) · [本地模拟工具](scripts/teaching_lab.py) · [可选调度模块](scripts/teaching_matrix.mjs) |
 | 半途需要重新备课 | [重备与换讲法](references/recovery.md) · [Codex 接续](references/classroom.md) |
 
+## 3.3.1 更新日志
+
+启用本机可选接续后，手动压缩结束时，原会话会收到一条备课消息，无需学生再发言。自动压缩沿用当前请求的接续流程。若老师漏交完成回执，停止前最多提醒一次。已有的课堂登记可以继续用。
+
 ## 3.3.0 更新日志
 
 **从一个学习目标找到合适的课。** 学生只给了主题，教师也可以主动核对一段讲解、试做一道练习，再推荐起点。已经选好教材，就照约定的范围，补足它默认的先修。学生也可以合上书听完整的一课。
@@ -105,28 +109,13 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 ### 可选的 Codex 压缩后恢复
 
-教学内容可以单独使用。自动唤醒目前面向**本地 Codex**，下载仓库不会自动修改任何配置。
+自动接续是本地 Codex 的可选功能。下载或解压不会安装 Hook。只配置旧版 SessionStart 时，手动压缩后仍需等待下一次请求。
 
-1. 将技能目录安装到 Codex 主目录下的 `skills/knowledge-guide`。默认主目录为 `~/.codex`。准备支持 SQLite 的 Python 3.9 或更高版本。
-2. 审阅[本地脚本](scripts/classroom.py)。将下面的对象合并到 Codex 主目录 `hooks.json` 的 `hooks.SessionStart` 数组，保留原有条目。两个绝对路径都要替换成自己的可信路径。Windows 请看 [PowerShell 示例](references/classroom.md)。
-3. 在 Codex 的 `/hooks` 或设置里的 Hooks 页面审核并信任这一条。开始长期课程时，告诉老师使用已安装的技能并启用课堂恢复。老师会在技能根目录运行 `python -I -B -S scripts/classroom.py start`。在同一会话用 `status` 检查登记，用 `end` 退出。
+1. 将技能安装到 Codex 主目录的 `skills/knowledge-guide`，准备支持 SQLite 的 Python 3.9+ 和具有同账户本地队列的 Codex CLI。
+2. 审阅[课堂脚本](scripts/classroom.py)和[接续脚本](scripts/compact_wake.py)。按[完整配置示例](references/classroom.md)将 SessionStart、PostCompact 和 Stop 合并到 hooks.json。保留其他配置，在 Codex 设置里逐条审核并信任。
+3. 在正式技能目录执行 `python -I -B -S scripts/classroom.py start` 登记本课。用 status 检查，end 退出。
 
-```json
-{
-  "matcher": "^compact$",
-  "hooks": [
-    {
-      "type": "command",
-      "command": "'/absolute/path/to/python3' -I -B -S '/absolute/path/to/knowledge-guide/scripts/classroom.py' hook",
-      "timeout": 5
-    }
-  ]
-}
-```
-
-已登记的主会话手动或自动压缩后，Hook 提供简短唤醒。老师重新阅读技能，核对学生实际做过什么、课程要求什么，再为下一段备课。重备中再次压缩会沿用当前编号。不按 token 数或固定时间触发。
-
-脚本只在 Codex 主目录下的 `knowledge-guide/classrooms-v1.sqlite3` 保存会话标识摘要、阶段和临时编号。它不读聊天原文、教案或私人库，也不调用模型。教师随后重读与备课仍会产生正常用量。事件与审核机制见 [Codex 官方文档](https://developers.openai.com/codex/hooks)。
+手动压缩后，原会话会多出一条可见消息，教师备课产生正常用量。队列依赖本地 App Server 的实验接口。若入队失败，用户会收到提示，下一次接续仍可恢复。事件和信任方式见 [Codex 官方说明](https://developers.openai.com/codex/hooks)。
 
 ### 跟进一次性约定
 
@@ -142,7 +131,7 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 私人库工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
 
-3.3.0 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
+3.3.1 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
 
 实验工具只用于模拟材料。可选的 JavaScript 调度模块需要兼容宿主与明确许可。两者都不会在后台运行。
 
