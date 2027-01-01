@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-[English](README.md) · **简体中文**　|　3.3.2 · [MIT 许可证](LICENSE)
+[English](README.md) · **简体中文**　|　3.4.0-rc.1 · [MIT 许可证](LICENSE)
 
 Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技能。你可以交给它一篇论文、一套课件，或一道已经会算却仍然想不通的题。老师会根据你最后想独立做到的事备课，找到那一步真正需要展开的地方。
 
 [教学偏好与讲法](references/teaching-style.md) · [教学往返案例](references/classroom-cases.md) · [课后维护经验](references/teaching-review.md)
 
-**3.3.2** · 顺着 LSTM 的两条线走一拍，再决定在哪里把笔交给学生。见[教学往返案例](references/classroom-cases.md)与[教学偏好与讲法](references/teaching-style.md)。
+**3.4.0-rc.1 预发布版** · 先看[案例地图](case-map.md)，再用本地工具查找适合下一段课的原文。正式版为 [3.3.2](https://github.com/quintus-hw/knowledge-guide/releases/tag/3.3.2)。
 
 > “LSTM 的隐状态我会算。可输出门都快关上了，网络怎么还能记得前面的东西？”
 
@@ -40,7 +40,7 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 ## 开始使用
 
-下载 [knowledge-guide-3.3.2.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.2/knowledge-guide-3.3.2.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.2/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
+下载 [knowledge-guide-3.4.0-rc.1.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.4.0-rc.1/knowledge-guide-3.4.0-rc.1.zip)，对照 [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.4.0-rc.1/SHA256SUMS) 校验后解压到空目录。直接指定其中的 [SKILL.md](SKILL.md)，保留 [references](references/) 与 [scripts](scripts/) 的相对位置。
 
 让助手打开解压后 knowledge-guide 文件夹的上一级目录，附上材料或给出路径，可以用下面这段话开课。
 
@@ -76,6 +76,19 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 | 让后来的证据影响下一课 | [何时放下旧做法](references/growth.md) · [私人库用法](references/library.md) |
 | 验证讲解与复盘中的判断 | [教学实验与工程排查](references/inquiry.md) · [本地模拟工具](scripts/teaching_lab.py) · [可选调度模块](scripts/teaching_matrix.mjs) |
 | 半途需要重新备课 | [重备与换讲法](references/recovery.md) · [Codex 接续](references/classroom.md) |
+
+## 3.4.0-rc.1 更新日志
+
+本地索引覆盖 27 篇教学资料中 20 篇的 51 个片段。输入中文问题和下一步讲法，先看导读，再取可能改变教案的原段。规则可能漏掉含义不明的问题。全部 27 篇仍可按主题整篇读取。
+
+在解压后的 knowledge-guide 目录运行。先看建议，再选编号。下面用 M2 演示如何查看导读、取回原段或分页阅读。
+
+~~~powershell
+python -I -B -S scripts/prepare.py --route "继续" --context "已比较一次和分两步计算" --activity "从小算例推广到任意多个位置" --mode lesson
+python -I -B -S scripts/prepare.py --guide M2
+python -I -B -S scripts/prepare.py M2
+python -I -B -S scripts/reader.py read M2
+~~~
 
 ## 3.3.2 更新日志
 
@@ -135,7 +148,7 @@ Knowledge Guide 是一个给能读取本地文件的 AI 助手使用的教学技
 
 私人库工具可以在明确指定的私人目录里保存获准保留的做法、试用和反馈。学生允许跨课参考时，老师可以另外写一句简短观察。普通查询默认不带出别课的题目与原话。整个数据库是本地明文，命令参数可能进入历史。能直接读取数据库的进程仍可查看原始内容。请只向接手者提供你愿意共享的资料。撤下建议保留历史。
 
-3.3.2 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
+3.4.0-rc.1 可读取的存储格式与 3.2.0 相同。已有的自由文本记录不会自动变成单次约定。仅在同意后保存，结束约定时使用当前版本。早期工具可能读不懂带有跨课观察的记录，升级前请备份，并避免不同版本同时写入。公开包不含个人档案、课程教案、真实对话或数据库。
 
 实验工具只用于模拟材料。可选的 JavaScript 调度模块需要兼容宿主与明确许可。两者都不会在后台运行。
 

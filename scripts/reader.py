@@ -24,7 +24,7 @@ def local_module(name):
 
 hosts=local_module("reader_hosts")
 prepare=local_module("prepare")
-TOKEN=r"[a-z-]{1,48}\.[0-9]{4,5}\.[a-f0-9]{16}\.[a-f0-9]{20}"
+TOKEN=r"(?:[a-z-]{1,48}|case-[a-z0-9-]{1,32})\.[0-9]{4,5}\.[a-f0-9]{16}\.[a-f0-9]{20}"
 HEAD=re.compile(r"\[\[KGR1 ("+TOKEN+r") ([1-9][0-9]{0,6})\]\]\n")
 NAME=re.compile(TOKEN)
 CALL="python -I -B -S scripts/reader.py"
@@ -34,6 +34,11 @@ def digest(b):
     return hashlib.sha256(b).hexdigest()
 
 def source(key):
+    if key.startswith("case-"):
+        s=prepare.routes.get_case(key)
+        if not s.strip() or "[[KGR1 " in s or "[[/KGR1 " in s:
+            raise ValueError("empty case or reserved marker")
+        return s
     if key=="entry":
         p=ROOT/"SKILL.md"
     elif re.fullmatch(r"[a-z-]{1,48}",key) and key in prepare.catalog():
@@ -77,6 +82,7 @@ class Plan:
     def __init__(self,key,limit=DEFAULT,ticket=None):
         if not 1536<=limit<=16000:
             raise ValueError("budget must be 1536..16000 bytes")
+        key=prepare.canonical(key)
         self.key=key
         self.limit=limit
         self.text=source(key)
