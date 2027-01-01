@@ -1,12 +1,12 @@
 # Knowledge Guide
 
-**English** · [简体中文](README.zh-CN.md)　|　3.3.1 · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md)　|　3.3.2 · [MIT License](LICENSE)
 
 Knowledge Guide is a tutoring skill for AI assistants that can read local files. Give it a paper, a slide deck, or a problem you almost understand. It prepares a lesson around what you want to do on your own, then follows the reasoning down to the step you are missing.
 
 [Teaching style](references/teaching-style.md) · [Classroom exchanges](references/classroom-cases.md) · [Lesson review](references/teaching-review.md) (Chinese)
 
-**New in 3.3.1** · [Resume preparation in the same thread after manual compaction](references/classroom.md). This release lives on [maintenance/3.3](https://github.com/quintus-hw/knowledge-guide/tree/maintenance/3.3). The default branch tracks 5.x.
+**3.3.2** · Follow the two paths through an LSTM, then decide where to let the learner take over. The [teaching examples](references/classroom-cases.md) and [teaching style](references/teaching-style.md) show how to revise a draft when a learner gets stuck.
 
 > “I can compute the hidden state of an LSTM. But if the output gate closes, how can the network remember anything?”
 
@@ -40,7 +40,7 @@ A learner who wants practice can stop at the multiplication. Someone reading on 
 
 ## Try it
 
-Download [knowledge-guide-3.3.1.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/knowledge-guide-3.3.1.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.1/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
+Download [knowledge-guide-3.3.2.zip](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.2/knowledge-guide-3.3.2.zip), check it against [SHA256SUMS](https://github.com/quintus-hw/knowledge-guide/releases/download/3.3.2/SHA256SUMS) and extract it into an empty folder. Open [SKILL.md](SKILL.md) and keep the [references](references/) and [scripts](scripts/) directories with it. The examples are in Chinese. You can request a lesson in English.
 
 Open the parent directory in a file-aware assistant. Attach your material or give its path, then try this prompt.
 
@@ -76,6 +76,10 @@ For a new course or a paper study, expect a preparation turn first. The tutor ma
 | Learn from a later lesson | [Revising a teaching approach](references/growth.md) · [Private library](references/library.md) |
 | Verify a change | [Teaching experiments and debugging](references/inquiry.md) · [Local fixtures](scripts/teaching_lab.py) · [Optional host adapter](scripts/teaching_matrix.mjs) |
 | Revisit an ongoing course | [Replanning](references/recovery.md) · [Optional Codex recovery](references/classroom.md) |
+
+## What changed in 3.3.2
+
+The tutor starts with the learner’s last familiar diagram and checks what the learner can decide before seeing the answer. The revised examples show how to move from a small calculation to the general rule and when to shorten a lesson.
 
 ## What changed in 3.3.1
 
@@ -131,7 +135,7 @@ You can work entirely in conversation. For continuity, authorize notes in a sepa
 
 An optional tool stores agreed teaching approaches, trials and feedback in a private folder you specify. With permission, a tutor can attach a short observation for other courses. Normal lookups omit other courses’ raw excerpts and exercises. The local database is plaintext, and command arguments may appear in shell history. Anyone with direct file access can read the underlying data. Share only the material a new tutor may read. Retiring a suggestion preserves history.
 
-Version 3.3.1 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
+Version 3.3.2 reads the same storage formats as 3.2.0. It leaves older free-text reminders unchanged. Use the current tool to close a one-time commitment. Earlier tools may not read records containing cross-course observations. Back up your library before upgrading and avoid concurrent writes from different versions. The public package contains no learner profiles, course notes, private transcripts or databases.
 
 The lab helper works on synthetic inputs. The optional JavaScript module requires a compatible native host and explicit permission. Neither runs in the background.
 
